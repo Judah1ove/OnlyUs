@@ -461,6 +461,6 @@ struct CommentsSheet: View {
             .padding(14)
         }
         .presentationDetents([.medium, .large])
-        .presentationBackground(.ultraThinMaterial)
+        .glassSheetBackground()
     }
 }

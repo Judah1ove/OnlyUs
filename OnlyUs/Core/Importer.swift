@@ -159,12 +159,13 @@ final class Importer: ObservableObject {
             let catIds = store.ensureLabels(o.categories, kind: .category)
             let now = Date()
             let postCount = o.grouping == .single ? (media.isEmpty ? 0 : 1) : media.count
+            let presetTexts = store.doc.presets.map(\.text)
 
             func title(_ i: Int, _ type: String, _ name: String) -> String {
                 if !o.title.trimmingCharacters(in: .whitespaces).isEmpty {
                     return TitleTemplates.resolve(o.title, index: i, count: postCount, type: type, fileName: name)
                 }
-                if o.randomPreset, let t = store.randomPreset() {
+                if o.randomPreset, let t = presetTexts.randomElement() {
                     return TitleTemplates.resolve(t, index: i, count: postCount, type: type, fileName: name)
                 }
                 return ""

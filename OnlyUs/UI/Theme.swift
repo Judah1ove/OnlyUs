@@ -301,3 +301,14 @@ struct EmptyStateView: View {
         .frame(maxWidth: .infinity)
     }
 }
+
+extension View {
+    /// Frosted sheet background on iOS 16.4+, the standard dark sheet before that.
+    @ViewBuilder func glassSheetBackground() -> some View {
+        if #available(iOS 16.4, *) {
+            self.presentationBackground(.ultraThinMaterial)
+        } else {
+            self
+        }
+    }
+}

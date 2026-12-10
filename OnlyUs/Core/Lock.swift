@@ -279,7 +279,7 @@ struct PinSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button(mode == .disable ? "Turn off" : "Save") { submit() }.fontWeight(.bold) }
             }
         }
-        .presentationBackground(.ultraThinMaterial)
+        .glassSheetBackground()
         .interactiveDismissDisabled()
     }
 

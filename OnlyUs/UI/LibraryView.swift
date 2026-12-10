@@ -224,7 +224,7 @@ struct BulkLabelSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .presentationBackground(.ultraThinMaterial)
+        .glassSheetBackground()
     }
 }
 
@@ -275,7 +275,7 @@ struct BulkRemoveLabelsSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .presentationBackground(.ultraThinMaterial)
+        .glassSheetBackground()
     }
 }
 
@@ -529,6 +529,6 @@ struct CoverFramePicker: View {
             player.attachFrameOutput()
         }
         .onDisappear { player.release(token) }
-        .presentationBackground(.ultraThinMaterial)
+        .glassSheetBackground()
     }
 }

@@ -129,7 +129,7 @@ struct RootView: View {
         .sheet(isPresented: $nav.showAdd) {
             AddMediaSheet()
                 .presentationDetents([.height(250)])
-                .presentationBackground(.ultraThinMaterial)
+                .glassSheetBackground()
         }
         .photosPicker(isPresented: $nav.showPhotoPicker, selection: $pickerItems, maxSelectionCount: nil,
                       selectionBehavior: .ordered, matching: .any(of: [.images, .videos]))
@@ -148,7 +148,7 @@ struct RootView: View {
         .sheet(isPresented: $showImportSheet) {
             ImportSheet(sources: pendingSources)
                 .presentationDetents([.medium, .large])
-                .presentationBackground(.ultraThinMaterial)
+                .glassSheetBackground()
         }
         // Applied last so sheets and covers above get them too.
         .environment(\.accent, accent)

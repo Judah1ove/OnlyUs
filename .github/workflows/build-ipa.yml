@@ -23,7 +23,7 @@ jobs:
 
       - name: Build (unsigned)
         run: |
-          set -o pipefail
+          set +e
           xcodebuild \
             -project OnlyUs.xcodeproj \
             -scheme OnlyUs \
@@ -34,19 +34,21 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build 2>&1 | tee build.log | grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)" || true
-          test "${PIPESTATUS[0]}" -eq 0
-
-      - name: Show compile errors
-        if: failure()
-        run: grep -E "error:" build.log | sort -u | head -200 || true
+            build > build.log 2>&1
+          status=$?
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head -200
+          exit $status
 
       - name: Package IPA
         run: |
+          set -e
+          test -d build/Build/Products/Release-iphoneos/OnlyUs.app
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/OnlyUs.app Payload/
           zip -qry OnlyUs.ipa Payload
-          ls -la OnlyUs.ipa
+          size=$(stat -f%z OnlyUs.ipa)
+          echo "IPA size: $size bytes"
+          test "$size" -gt 100000
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4

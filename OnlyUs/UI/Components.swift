@@ -345,7 +345,7 @@ struct CollectionPickerSheet: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
-        .presentationBackground(.ultraThinMaterial)
+        .glassSheetBackground()
     }
 
     private func create() {
