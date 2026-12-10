@@ -1,14 +1,381 @@
 import SwiftUI
+import PhotosUI
+import UniformTypeIdentifiers
 
-// First build check only; replaced by the full app shell.
+enum Tab: Hashable { case home, vertical, profile }
+
+enum Route: Hashable {
+    case viewer(String)
+    case feed(title: String, ids: [String], start: String)
+    case search
+    case collection(String)
+    case label(String)
+    case liked
+    case history
+    case editProfile
+    case settings
+    case library
+    case editor(String)
+    case titleManager
+    case labelManager(LabelKind)
+    case collectionManager
+    case storage
+    case privacyInfo
+}
+
+/// App-wide navigation and chrome state.
+@MainActor
+final class AppNav: ObservableObject {
+    @Published var tab: Tab = .home
+    @Published var homePath = NavigationPath()
+    @Published var verticalPath = NavigationPath()
+    @Published var profilePath = NavigationPath()
+    @Published var immersive = false
+    @Published var showAdd = false
+    @Published var showPhotoPicker = false
+    @Published var showFileImporter = false
+
+    func push(_ r: Route) {
+        switch tab {
+        case .home: homePath.append(r)
+        case .vertical: verticalPath.append(r)
+        case .profile: profilePath.append(r)
+        }
+    }
+
+    var atRoot: Bool {
+        switch tab {
+        case .home: return homePath.isEmpty
+        case .vertical: return verticalPath.isEmpty
+        case .profile: return profilePath.isEmpty
+        }
+    }
+
+    func select(_ t: Tab) {
+        immersive = false
+        if t == tab {
+            switch t {
+            case .home: homePath = NavigationPath()
+            case .vertical: verticalPath = NavigationPath()
+            case .profile: profilePath = NavigationPath()
+            }
+        }
+        tab = t
+    }
+}
+
 struct RootView: View {
     @EnvironmentObject private var store: LibraryStore
+    @EnvironmentObject private var player: PlayerController
+    @EnvironmentObject private var importer: Importer
+    @StateObject private var nav = AppNav()
+    @StateObject private var lock = LockModel()
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var pickerItems: [PhotosPickerItem] = []
+    @State private var pendingSources: [PickedSource] = []
+    @State private var showImportSheet = false
+    @State private var obscured = false
+    @State private var recording = UIScreen.main.isCaptured
+
+    private var accent: Color { Theme.accent(store.settings.accentHex) }
+
+    var body: some View {
+        ZStack {
+            (store.settings.theme == .black ? Color.black : Color(white: 0.04)).ignoresSafeArea()
+
+            if lock.locked || (!lock.configured && store.settings.lockEnabled && !store.settings.pinHash.isEmpty) {
+                LockView(model: lock)
+            } else {
+                tabs
+                VStack {
+                    Spacer()
+                    if nav.atRoot && !nav.immersive {
+                        GlassNavBar(nav: nav)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+                .animation(.spring(response: 0.35, dampingFraction: 0.9), value: nav.atRoot)
+                .animation(.easeInOut(duration: 0.2), value: nav.immersive)
+                ImportBanner()
+                Toast()
+            }
+
+            if obscured || (recording && store.settings.recordingProtection) {
+                PrivacyCover(recording: recording && store.settings.recordingProtection)
+            }
+        }
+        .onAppear { lock.configure(store: store) }
+        .onChange(of: nav.tab) { t in if t != .vertical { player.pause() } }
+        .onChange(of: scenePhase) { phase in
+            switch phase {
+            case .active:
+                obscured = false
+                lock.didBecomeActive()
+            case .inactive:
+                if store.settings.hideInAppSwitcher { obscured = true }
+            case .background:
+                if store.settings.hideInAppSwitcher { obscured = true }
+                player.pause()
+                lock.didEnterBackground()
+            @unknown default:
+                break
+            }
+        }
+        .onChange(of: lock.locked) { locked in if locked { player.stop() } }
+        .onReceive(NotificationCenter.default.publisher(for: UIScreen.capturedDidChangeNotification)) { _ in
+            recording = UIScreen.main.isCaptured
+            if recording && store.settings.recordingProtection { player.pause() }
+        }
+        .sheet(isPresented: $nav.showAdd) {
+            AddMediaSheet()
+                .presentationDetents([.height(250)])
+                .presentationBackground(.ultraThinMaterial)
+        }
+        .photosPicker(isPresented: $nav.showPhotoPicker, selection: $pickerItems, maxSelectionCount: nil,
+                      selectionBehavior: .ordered, matching: .any(of: [.images, .videos]))
+        .fileImporter(isPresented: $nav.showFileImporter, allowedContentTypes: [.image, .movie], allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result, !urls.isEmpty {
+                pendingSources = urls.map { PickedSource.file($0) }
+                showImportSheet = true
+            }
+        }
+        .onChange(of: pickerItems) { items in
+            guard !items.isEmpty else { return }
+            pendingSources = items.map { PickedSource.photos($0) }
+            pickerItems = []
+            showImportSheet = true
+        }
+        .sheet(isPresented: $showImportSheet) {
+            ImportSheet(sources: pendingSources)
+                .presentationDetents([.medium, .large])
+                .presentationBackground(.ultraThinMaterial)
+        }
+        // Applied last so sheets and covers above get them too.
+        .environment(\.accent, accent)
+        .tint(accent)
+        .environmentObject(nav)
+    }
+
+    @ViewBuilder private var tabs: some View {
+        ZStack {
+            NavigationStack(path: $nav.homePath) {
+                HomeView().routes()
+            }
+            .opacity(nav.tab == .home ? 1 : 0)
+            .allowsHitTesting(nav.tab == .home)
+
+            if nav.tab == .vertical {
+                NavigationStack(path: $nav.verticalPath) {
+                    VerticalFeedView(title: nil, ids: nil, start: nil).routes()
+                }
+            }
+
+            NavigationStack(path: $nav.profilePath) {
+                ProfileView().routes()
+            }
+            .opacity(nav.tab == .profile ? 1 : 0)
+            .allowsHitTesting(nav.tab == .profile)
+        }
+    }
+}
+
+extension View {
+    /// Registers every screen the navigation stacks can push.
+    func routes() -> some View {
+        self
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Route.self) { route in
+                Group {
+                    switch route {
+                    case .viewer(let id): ViewerView(postId: id)
+                    case .feed(let title, let ids, let start): VerticalFeedView(title: title, ids: ids, start: start)
+                    case .search: SearchView()
+                    case .collection(let id): CollectionView(collectionId: id)
+                    case .label(let id): LabelPostsView(labelId: id)
+                    case .liked: LikedView()
+                    case .history: HistoryView()
+                    case .editProfile: EditProfileView()
+                    case .settings: SettingsView()
+                    case .library: LibraryView()
+                    case .editor(let id): EditorView(postId: id)
+                    case .titleManager: TitleManagerView()
+                    case .labelManager(let kind): LabelManagerView(kind: kind)
+                    case .collectionManager: CollectionManagerView()
+                    case .storage: StorageView()
+                    case .privacyInfo: PrivacyInfoView()
+                    }
+                }
+                .toolbar(.hidden, for: .navigationBar)
+            }
+    }
+}
+
+// MARK: - Floating navigation
+
+struct GlassNavBar: View {
+    @ObservedObject var nav: AppNav
+    @EnvironmentObject private var store: LibraryStore
+    @Environment(\.accent) private var accent
+    @Namespace private var ns
+
+    var body: some View {
+        HStack(spacing: 0) {
+            slot(.home, "Home") { Image(systemName: nav.tab == .home ? "house.fill" : "house").font(.system(size: 22, weight: .medium)) }
+            slot(.vertical, "Vertical") { VerticalModeIcon(size: 28) }
+            Button { nav.showAdd = true } label: {
+                Image(systemName: "plus.circle").font(.system(size: 26, weight: .regular))
+                    .frame(maxWidth: .infinity, minHeight: 50).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.white.opacity(0.75))
+            .accessibilityLabel("Add media")
+            slot(.profile, "Profile") {
+                let v = store.settings.avatarVersion
+                if v > 0 {
+                    VaultImage(key: "avatar:\(v)").frame(width: 32, height: 32).clipShape(Circle())
+                } else {
+                    Image(systemName: nav.tab == .profile ? "person.fill" : "person").font(.system(size: 22, weight: .medium))
+                }
+            }
+        }
+        .padding(.horizontal, 8)
+        .frame(height: 66)
+        .background(
+            Capsule().fill(.ultraThinMaterial)
+                .overlay(Capsule().fill(Color.black.opacity(0.35)))
+                .overlay(Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.03)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75))
+        )
+        .padding(.horizontal, 18)
+        .padding(.bottom, 6)
+    }
+
+    private func slot<C: View>(_ tab: Tab, _ label: String, @ViewBuilder icon: () -> C) -> some View {
+        Button { withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { nav.select(tab) } } label: {
+            icon()
+                .foregroundStyle(nav.tab == tab ? .white : .white.opacity(0.7))
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background {
+                    if nav.tab == tab {
+                        Capsule()
+                            .fill(LinearGradient(colors: [accent.opacity(0.42), Theme.plum.opacity(0.6)], startPoint: .leading, endPoint: .trailing))
+                            .overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 0.75))
+                            .padding(.horizontal, 4)
+                            .matchedGeometryEffect(id: "navPill", in: ns)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+// MARK: - Add media
+
+struct AddMediaSheet: View {
+    @EnvironmentObject private var nav: AppNav
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Add media").font(.title3.bold())
+            Text("Only the items you pick are copied into Only Us and encrypted. Your originals stay exactly as they are.")
+                .font(.footnote).foregroundStyle(Theme.dim)
+            row("photo.on.rectangle", "Photos & videos", "Select as many as you like") {
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { nav.showPhotoPicker = true }
+            }
+            row("folder", "Browse files", "Files app, downloads, iCloud Drive") {
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { nav.showFileImporter = true }
+            }
+        }
+        .padding(22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func row(_ icon: String, _ title: String, _ sub: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: icon).font(.system(size: 18)).frame(width: 44, height: 44)
+                    .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline)
+                    Text(sub).font(.caption).foregroundStyle(Theme.dim)
+                }
+                Spacer()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+    }
+}
+
+// MARK: - Banners
+
+struct ImportBanner: View {
+    @EnvironmentObject private var importer: Importer
+    @Environment(\.accent) private var accent
+
+    var body: some View {
+        VStack {
+            if let p = importer.progress {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(p.running ? "Importing \(min(p.done + 1, p.total)) of \(p.total)" : "Import complete")
+                        .font(.subheadline.weight(.semibold))
+                    if p.running {
+                        ProgressView(value: Double(p.done), total: Double(max(p.total, 1))).tint(accent)
+                    } else if p.failed > 0 {
+                        Text("\(p.failed) item(s) couldn't be imported").font(.caption).foregroundStyle(Theme.dim)
+                    }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glass(radius: 18)
+                .padding(.horizontal, 16)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+            Spacer()
+        }
+        .animation(.spring(), value: importer.progress)
+    }
+}
+
+struct Toast: View {
+    @EnvironmentObject private var store: LibraryStore
+    var body: some View {
+        VStack {
+            Spacer()
+            if let m = store.message {
+                Text(m)
+                    .font(.subheadline.weight(.medium))
+                    .padding(.horizontal, 18).padding(.vertical, 12)
+                    .glass(radius: 16)
+                    .padding(.bottom, 92)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .task(id: m) {
+                        try? await Task.sleep(nanoseconds: 2_800_000_000)
+                        if store.message == m { withAnimation { store.message = nil } }
+                    }
+            }
+        }
+        .animation(.spring(), value: store.message)
+        .allowsHitTesting(false)
+    }
+}
+
+/// Covers the app in the app switcher and while the screen is being recorded.
+struct PrivacyCover: View {
+    var recording: Bool
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            VStack(spacing: 16) {
-                Wordmark()
-                Text("\(store.posts.count) posts").foregroundStyle(.secondary)
+            VStack(spacing: 14) {
+                OUMonogram(height: 40)
+                if recording {
+                    Text("Hidden while the screen is being recorded").font(.subheadline).foregroundStyle(Theme.dim)
+                }
             }
         }
     }

@@ -2,6 +2,7 @@ import Foundation
 import AVFoundation
 import SwiftUI
 import UIKit
+import CoreImage
 
 /**
  Serves encrypted vault files to AVPlayer through a custom URL scheme (ouvault://media/<id>).
@@ -75,6 +76,8 @@ final class PlayerController: ObservableObject {
     private var observations: [NSKeyValueObservation] = []
     private var endObserver: NSObjectProtocol?
     private var lastSaved = Date.distantPast
+    private var owner: UUID?
+    private var frameOutput: AVPlayerItemVideoOutput?
 
     init(store: LibraryStore) {
         self.store = store
@@ -166,6 +169,42 @@ final class PlayerController: ObservableObject {
         }
     }
 
+    /// Screens claim the shared player while they show it; leaving only stops playback
+    /// if no newer screen has taken it over.
+    func claim(_ token: UUID) { owner = token }
+    func release(_ token: UUID) {
+        guard owner == token else { return }
+        owner = nil
+        stop()
+    }
+
+    /// Grabs the frame currently shown, for picking a cover. Returns JPEG data.
+    func attachFrameOutput() {
+        guard let item = player.currentItem else { return }
+        if let frameOutput, item.outputs.contains(frameOutput) { return }
+        let out = AVPlayerItemVideoOutput(pixelBufferAttributes: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
+        item.add(out)
+        frameOutput = out
+    }
+
+    func currentFrameJPEG() -> Data? {
+        guard let out = frameOutput, let item = player.currentItem, item.outputs.contains(out) else { return nil }
+        let t = item.currentTime()
+        guard let buffer = out.copyPixelBuffer(forItemTime: t, itemTimeForDisplay: nil) else { return nil }
+        let ci = CIImage(cvPixelBuffer: buffer)
+        let ctx = CIContext()
+        guard let cg = ctx.createCGImage(ci, from: ci.extent) else { return nil }
+        var image = UIImage(cgImage: cg)
+        let maxSide: CGFloat = 1600
+        let size = image.size
+        if max(size.width, size.height) > maxSide {
+            let scale = maxSide / max(size.width, size.height)
+            let target = CGSize(width: size.width * scale, height: size.height * scale)
+            image = UIGraphicsImageRenderer(size: target).image { _ in image.draw(in: CGRect(origin: .zero, size: target)) }
+        }
+        return image.jpegData(compressionQuality: 0.88)
+    }
+
     func play() { player.playImmediately(atRate: rate) }
     func pause() { player.pause() }
     func toggle() { isPlaying ? pause() : play() }
@@ -192,6 +231,7 @@ final class PlayerController: ObservableObject {
         player.replaceCurrentItem(with: nil)
         stopObservingItem()
         loader = nil
+        frameOutput = nil
         currentId = nil
         position = 0
         duration = 0

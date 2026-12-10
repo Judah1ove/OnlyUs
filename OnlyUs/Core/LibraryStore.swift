@@ -93,9 +93,9 @@ final class LibraryStore: ObservableObject {
     var posts: [Post] { doc.posts }
     var settings: AppSettings { doc.settings }
     func post(_ id: String) -> Post? { doc.posts.first { $0.id == id } }
-    func label(_ id: String) -> Label? { doc.labels.first { $0.id == id } }
-    func tags(of p: Post) -> [Label] { p.tagIds.compactMap(label) }
-    func categories(of p: Post) -> [Label] { p.categoryIds.compactMap(label) }
+    func label(_ id: String) -> VaultLabel? { doc.labels.first { $0.id == id } }
+    func tags(of p: Post) -> [VaultLabel] { p.tagIds.compactMap(label) }
+    func categories(of p: Post) -> [VaultLabel] { p.categoryIds.compactMap(label) }
     func comments(_ postId: String) -> [Comment] { doc.comments[postId] ?? [] }
     func commentCount(_ postId: String) -> Int { doc.comments[postId]?.count ?? 0 }
     func mediaItem(_ id: String) -> MediaItem? {
@@ -237,7 +237,7 @@ final class LibraryStore: ObservableObject {
             if let existing = d.labels.first(where: { $0.kind == kind && $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
                 if !ids.contains(existing.id) { ids.append(existing.id) }
             } else {
-                let l = Label(id: UUID().uuidString, kind: kind, name: name)
+                let l = VaultLabel(id: UUID().uuidString, kind: kind, name: name)
                 d.labels.append(l)
                 ids.append(l.id)
                 changed = true
@@ -247,7 +247,7 @@ final class LibraryStore: ObservableObject {
         return ids
     }
 
-    func labels(_ kind: LabelKind) -> [Label] {
+    func labels(_ kind: LabelKind) -> [VaultLabel] {
         doc.labels.filter { $0.kind == kind }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 

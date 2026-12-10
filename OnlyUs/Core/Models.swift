@@ -21,7 +21,7 @@ struct MediaItem: Codable, Identifiable, Hashable {
 
 enum LabelKind: String, Codable { case tag, category }
 
-struct Label: Codable, Identifiable, Hashable {
+struct VaultLabel: Codable, Identifiable, Hashable {
     var id: String
     var kind: LabelKind
     var name: String
@@ -176,7 +176,7 @@ struct AppSettings: Codable, Equatable {
 struct LibraryDocument: Codable {
     var version = 1
     var posts: [Post] = []
-    var labels: [Label] = []
+    var labels: [VaultLabel] = []
     var collections: [PostCollection] = []
     var comments: [String: [Comment]] = [:]
     var presets: [TitlePreset] = []
