@@ -104,7 +104,12 @@ struct RootView: View {
                 PrivacyCover(recording: recording && store.settings.recordingProtection)
             }
         }
-        .onAppear { lock.configure(store: store) }
+        .onAppear {
+            lock.configure(store: store)
+            #if DEBUG
+            Task { await DebugHooks.run(store: store, importer: importer, nav: nav) }
+            #endif
+        }
         .onChange(of: nav.tab) { t in if t != .vertical { player.pause() } }
         .onChange(of: scenePhase) { phase in
             switch phase {

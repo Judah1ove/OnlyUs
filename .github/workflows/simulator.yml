@@ -1,0 +1,81 @@
+name: Simulator screenshots
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  screens:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for simulator (Debug)
+        run: |
+          set +e
+          xcodebuild -project OnlyUs.xcodeproj -scheme OnlyUs -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath simbuild \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            build > simbuild.log 2>&1
+          status=$?
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" simbuild.log | sort -u | head -100
+          exit $status
+
+      - name: Boot simulator
+        run: |
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import sys,json; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']]; print(r[-1]['identifier'])")
+          echo "Runtime: $RUNTIME"
+          UDID=$(xcrun simctl create OU com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$RUNTIME")
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryLevel 100 --cellularBars 4 || true
+          xcrun simctl install "$UDID" simbuild/Build/Products/Debug-iphonesimulator/OnlyUs.app
+
+      - name: Capture screens
+        run: |
+          mkdir -p screens
+          MEDIA="$PWD/ci/media"
+          shot() {
+            xcrun simctl launch --terminate-running-process "$UDID" com.onlyus.app -ouSeed "$MEDIA" -ouScreen "$1" > /dev/null
+            sleep "$2"
+            xcrun simctl io "$UDID" screenshot "screens/$3.png" > /dev/null 2>&1
+            echo "captured $3"
+          }
+          shot home 40 01-home-first-launch
+          shot home 8 02-home-relaunch
+          shot viewer 10 03-watch-video
+          shot photoset 8 04-watch-photoset
+          shot vertical 10 05-vertical
+          shot profile 6 06-profile
+          shot library 6 07-library
+          shot editor 6 08-editor
+          shot settings 6 09-settings
+          shot add 6 10-add-sheet
+          shot search 6 11-search
+          xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'process == "OnlyUs"' > screens/app-log.txt 2>&1 || true
+          grep -E "\[OU\]|rror|ault" screens/app-log.txt | head -200 > screens/app-log-summary.txt || true
+
+      - name: Publish screenshots to ci-screens branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p screens && cd screens
+          git init -q
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -qm "Screens for run ${{ github.run_number }} (${{ github.sha }})" || exit 0
+          git push -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" HEAD:ci-screens
