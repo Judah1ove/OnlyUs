@@ -283,10 +283,11 @@ struct PlayerControlsBar: View {
                 if editing { scrubValue = position; scrubbing = true } else { player.seek(to: scrubValue); scrubbing = false }
             }
             .tint(accent)
-            HStack(spacing: compact ? 10 : 14) {
+            HStack(spacing: 4) {
                 Text("\(Format.duration(Int64(position * 1000))) / \(Format.duration(Int64(duration * 1000)))")
                     .font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.75))
-                    .lineLimit(1).fixedSize()
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                    .layoutPriority(1)
                 Spacer()
                 if !compact {
                     controlButton("gobackward.10") { player.seek(by: -10) }
@@ -306,7 +307,7 @@ struct PlayerControlsBar: View {
                 } label: {
                     Text(player.rate == 1 ? "1×" : "\(String(format: "%g", player.rate))×")
                         .font(.caption.weight(.bold)).foregroundStyle(.white)
-                        .frame(minWidth: 34, minHeight: 30)
+                        .frame(minWidth: 30, minHeight: 30)
                 }
                 controlButton(player.muted ? "speaker.slash.fill" : "speaker.wave.2.fill") { player.setMuted(!player.muted) }
                 if let onFullscreen {
