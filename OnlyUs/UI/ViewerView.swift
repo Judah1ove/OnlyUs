@@ -445,7 +445,7 @@ struct CommentsSheet: View {
                 VStack(spacing: 2) {
                     Text("\(post.map { Format.count(store.shownComments($0)) } ?? "0") comments").font(.subheadline.weight(.bold))
                     if store.simulated {
-                        Text(store.settings.explicitMode ? "Comments are random · Explicit" : "Comments are random")
+                        Text(store.settings.explicitMode && post?.explicit == true ? "Comments are random · 18+" : "Comments are random")
                             .font(.caption2).foregroundStyle(Theme.dim)
                     }
                 }

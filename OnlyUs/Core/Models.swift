@@ -107,6 +107,8 @@ struct Post: Codable, Identifiable, Hashable {
     var likeCount: Int? = nil
     var viewOverride: Int? = nil
     var commentTotal: Int? = nil
+    /// Marked 18+: gets 18+ comments while 18+ mode is on.
+    var explicit: Bool? = nil
 
     var hasVideo: Bool { items.contains { $0.isVideo } }
     var videoItems: [MediaItem] { items.filter { $0.isVideo } }

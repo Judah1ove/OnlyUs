@@ -79,12 +79,14 @@ enum Engagement {
         let candidates = packs.filter { $0.enabled && fits($0) && names.contains(normalize($0.tag)) }
         // In Explicit mode, explicit packs come first whenever one matches.
         let ordered = candidates.filter { $0.style == "explicit" } + candidates.filter { $0.style != "explicit" }
-        let base: [String]
+        var base: [String]
         switch style {
         case .slang: base = generalSlang
         case .classic: base = general
         case .mix: base = generalSlang + general
         }
+        // 18+ posts: the general 18+ comments lead, then everyday reactions.
+        if explicit { base = CommentPacks.universal18 + base.prefix(30) }
         return Pool(tagged: unique(ordered.flatMap(\.comments)), general: unique(base))
     }
 
@@ -293,13 +295,72 @@ enum CommentPacks {
         slang("bedroom", ["neighbors heard EVERYTHING 😭", "do not disturb sign ON 🚫", "the sheets never stood a chance", "headboard taking damage 😭"])
     ]
 
-    /// 18+ tags, ready for your own comments (Comment packs → tap a tag, or Paste packs from text).
-    static let explicitTags = ["backshots", "blowjob", "doggy", "cowgirl", "reverse cowgirl", "missionary", "riding",
-                               "standing", "spooning", "69", "quickie", "sloppy", "facial", "creampie", "toys", "roleplay"]
-
-    static let explicitPacks: [CommentPack] = explicitTags.map {
-        CommentPack(id: "explicit-" + Engagement.normalize($0), tag: $0, comments: [], style: "explicit")
+    static func explicitPack(_ tag: String, _ comments: [String]) -> CommentPack {
+        CommentPack(id: "explicit-" + Engagement.normalize(tag), tag: tag, comments: comments, style: "explicit")
     }
+
+    /// 18+ packs (your pack, with a few more added in the same style). Used only on posts
+    /// marked 18+, while 18+ mode is on.
+    static let explicitPacks: [CommentPack] = [
+        explicitPack("blowjob", ["she got bro seeing his ancestors 😭", "mf forgot what planet he on", "that eye contact would be my downfall", "bro is NOT coming back from this", "somebody check his pulse", "look at his face lmaoooo", "his soul left the building 😭", "bro gon be quiet for a week", "she said hold still 😭", "bro gripping the sheets for dear life"]),
+        explicitPack("backshots", ["nah that arch is disrespectful asf", "bruh living better than all of us", "that camera angle ain't fair", "whoever filmed this knew what tf they was doing", "good LORD", "bro hit the damn lottery", "the sound effects alone 😭", "bro on a mission fr", "that arch got a degree", "somebody turn the bass down 😭"]),
+        explicitPack("doggy", ["man wtf they putting in the food nowadays", "that arch needs to be studied", "she built like somebody's answered prayer", "ain't a respectful thought in my head", "gyattt damn", "my digital footprint is cooked", "the arch is architectural", "bro got the best seat in the house", "she ain't come to play", "my grandma would pray for me rn"]),
+        explicitPack("cowgirl", ["somebody play pony by ginuwine 😂", "she said move tf out the way", "bro just happy to be there", "she running the whole damn operation", "yeehaw mf", "he ain't got a worry in the world", "she got him pinned fr", "bro letting her drive and it shows", "she the CEO today", "horse girl energy 🐎"]),
+        explicitPack("reverse cowgirl", ["THE VIEW????", "man I know bro be thanking God", "whoever chose this angle deserves a raise", "respectfully, disrespectfully, all of the above", "that camera doing community service", "oh she showing tf out", "angle of the year 🏆", "bro got front row tickets", "that view is a public service", "she knew exactly where the camera was 😭"]),
+        explicitPack("missionary", ["nah that eye contact would have me catching feelings", "bro looking at her like she the only woman on earth", "this the type of chemistry I need", "why am I smiling like an idiot", "somebody in love fr", "damn they're cute together tho", "classic never goes out of style", "the forehead kisses got me 🥹", "slow and serious fr", "they forgot the world existed"]),
+        explicitPack("riding", ["somebody get her a cowboy hat 😭", "she ain't playing no damn games", "bro just along for the journey", "all that damn confidence", "this mf living a good life", "she got more stamina than me at the gym", "she put in WORK", "cardio queen fr", "bro just holding on 😭", "she don't need no help"]),
+        explicitPack("standing", ["my knees could never", "tf kinda core strength is this", "bro been hitting the gym for a reason", "my back hurt just watching", "somebody call the olympic committee", "couldn't be me with my weak ass legs", "bro deadlifting for real", "strength and conditioning type beat", "his legs deserve a sponsorship", "physics teacher shaking rn"]),
+        explicitPack("spooning", ["this why I ain't getting out of bed", "morning plans officially cancelled", "y'all sleeping on this category", "cozy as hell", "this and a rainy morning", "ain't nobody answering that alarm", "lazy sunday type beat", "coziest shit i've seen all week", "y'all not getting up till noon"]),
+        explicitPack("69", ["teamwork going crazy 😂", "finally some equality around here", "both employees working overtime", "mathematics was never my strong suit", "somebody said equal opportunity lmfao", "efficiency at its finest", "group project and both did their part 😂", "teamwork makes the dream work fr", "most fair thing i've ever seen"]),
+        explicitPack("quickie", ["bro got a shift at 8", "lunch break activities is crazy", "ain't even turn the tv off 😭", "mf on a tight schedule", "somebody got somewhere to be", "punctuality is important apparently", "in and out like a drive thru 😭", "speedrun any%", "set a timer and still won"]),
+        explicitPack("sloppy", ["absolutely zero composure", "nah they wild asf", "ain't nobody thinking straight", "they forgot that damn camera existed", "not a single ounce of professionalism 😂", "whole situation chaotic", "y'all need a mop 😭", "manners left the chat", "chaos is the whole vibe"]),
+        explicitPack("facial", ["that ending caught me off guard ngl", "her reaction got me weak", "the facial expression afterward 😭", "well damn", "nobody warned me about the ending", "bro lmaoooo", "plot twist ending 😭", "the finale was crazy", "she ain't even flinch"]),
+        explicitPack("creampie", ["bro gonna be buying a minivan soon 😂", "somebody check the calendar", "that man smiling a little too hard", "ain't no way bruh", "well that's one way to end a video", "these comments finna be diabolical", "baby shower invites in the mail 😭", "bro said no plan B", "that ending is a lifestyle choice"]),
+        explicitPack("toys", ["she got the whole damn inventory", "amazon prime came in clutch", "how much that electricity bill", "mf got accessories", "the setup is crazy lmao", "somebody been shopping", "batteries not included 😭", "she got a whole arsenal", "bro got competition fr"]),
+        explicitPack("roleplay", ["she deserve an oscar for this shit", "bro did NOT break character", "where tf did they get the costumes", "method acting going crazy", "netflix better take notes", "somebody give these mfs a production budget", "the script went crazy", "award season loading", "y'all practicing for a sequel?"])
+    ]
+
+    static var explicitTags: [String] { explicitPacks.map(\.tag) }
+
+    /// General 18+ comments for any 18+ post, whatever its tags.
+    static let universal18: [String] = [
+        "she fine as a mf",
+        "i'd embarrass myself ngl",
+        "respectfully i ain't being respectful",
+        "she could ruin my credit and i'd apologize",
+        "down horrendous rn",
+        "mannnnn listen",
+        "i'm no better than a man",
+        "lord i see what you do for others",
+        "whatever bro did to deserve her I need the tutorial",
+        "my screen time finna be ridiculous",
+        "she got me acting ignorant",
+        "i'd fold so damn fast",
+        "this woman is a national treasure",
+        "nah delete my account after this",
+        "somebody confiscate my phone",
+        "i'm looking disrespectfully idc",
+        "the shit I wanna say would get me banned",
+        "generational levels of fine",
+        "bro better never fumble",
+        "I ain't got no shame anymore",
+        "what a beautiful day to have eyes",
+        "god damn god damn GOD DAMN",
+        "nah i'm sick 😭",
+        "i'm finna mind my business before I get in trouble",
+        "i need to go touch grass after this",
+        "this not safe for my mental",
+        "y'all tryna get me in trouble",
+        "who let y'all be this nasty 😭",
+        "i'm telling my pastor 😭",
+        "my phone getting hot for no reason",
+        "i'm putting my phone face down",
+        "the devil working overtime on my feed",
+        "i ain't seen nothing 👀",
+        "thank you for your service 🫡",
+        "y'all should've charged for this",
+        "nah this ain't fair to the single people"
+    ]
 
     static let builtIn: [CommentPack] = slangPacks + classic + explicitPacks
 }
@@ -316,7 +377,8 @@ extension LibraryStore {
     }
 
     func commentPool(_ p: Post) -> Engagement.Pool {
-        Engagement.pool(for: (tags(of: p) + categories(of: p)).map(\.name), packs: commentPacks, style: settings.commentStyle, explicit: settings.explicitMode)
+        Engagement.pool(for: (tags(of: p) + categories(of: p)).map(\.name), packs: commentPacks, style: settings.commentStyle,
+                        explicit: settings.explicitMode && (p.explicit ?? false))
     }
 
     func fakeComments(_ p: Post, limit: Int = 40) -> [Engagement.FakeComment] {

@@ -2,6 +2,12 @@
 
 Install the newest build unless told otherwise. Each build's release page lists what changed.
 
+## Build 16
+- **18+ switch on each post.** When 18+ mode is on (Settings → Appearance), Import and Edit post show an "18+ post" switch. 18+ posts get 18+ comments: the general 18+ list plus the 18+ pack for each of their tags. Other posts keep normal comments.
+- **Your 18+ comment pack is built in:** blowjob, backshots, doggy, cowgirl, reverse cowgirl, missionary, riding, standing, spooning, 69, quickie, sloppy, facial, creampie, toys and roleplay, plus the universal list. Nothing was removed; a few more were added in the same style. If you already saved packs, the new comments are added to them.
+- Library management: select posts and tap "18+" to mark or unmark them in one go. 18+ posts show an 18+ label in the list.
+- Includes everything from build 15 (Only Us in the Share sheet).
+
 ## Build 15
 - **Only Us in the Share sheet.** In Photos (or Files and other apps), select up to 30 photos and videos of any length, tap Share and choose Only Us. They're encrypted right away; open Only Us and tap Import to add them to your library. If Only Us isn't in the row of apps yet, scroll to the end and tap "More" to add it. Open Only Us once after installing this build before you share.
 - The photo picker and Browse files now take up to 30 items at a time.

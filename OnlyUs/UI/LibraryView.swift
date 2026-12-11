@@ -14,6 +14,7 @@ struct LibraryView: View {
     @State private var selected: Set<String> = []
     @State private var bulkSheet: BulkSheet?
     @State private var confirmDelete = false
+    @State private var confirmExplicit = false
 
     enum BulkSheet: String, Identifiable { case addTags, addCategories, removeLabels, collections; var id: String { rawValue } }
 
@@ -97,6 +98,10 @@ struct LibraryView: View {
             case .collections: CollectionPickerSheet(postIds: Array(selected))
             }
         }
+        .confirmationDialog("18+ for \(selected.count) post\(selected.count == 1 ? "" : "s")", isPresented: $confirmExplicit, titleVisibility: .visible) {
+            Button("Mark as 18+") { store.setExplicit(selected, true); store.notify("Marked 18+") }
+            Button("Remove 18+") { store.setExplicit(selected, false); store.notify("18+ removed") }
+        }
         .confirmationDialog("Delete \(selected.count) post\(selected.count == 1 ? "" : "s")?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
                 let n = selected.count
@@ -140,6 +145,7 @@ struct LibraryView: View {
                     }
                 }
                 Spacer(minLength: 0)
+                if p.explicit == true { Text("18+").font(.caption2.weight(.heavy)).foregroundStyle(accent) }
                 if p.liked { Image(systemName: "heart.fill").font(.caption).foregroundStyle(accent) }
             }
             .padding(8)
@@ -167,6 +173,9 @@ struct LibraryView: View {
             HStack(spacing: 0) {
                 bulkButton("tag.slash", "Remove labels") { bulkSheet = .removeLabels }
                 bulkButton("rectangle.stack.badge.plus", "Collection") { bulkSheet = .collections }
+                if store.settings.explicitMode {
+                    bulkButton("flame", "18+") { confirmExplicit = true }
+                }
                 bulkButton("trash", "Delete", tint: Theme.danger) { confirmDelete = true }
             }
         }
@@ -320,7 +329,8 @@ struct EditorView: View {
             guard edit == nil, let p = store.post(postId) else { return }
             edit = LibraryStore.PostEdit(title: p.title, description: p.description,
                                          tags: store.tags(of: p).map(\.name), categories: store.categories(of: p).map(\.name),
-                                         collectionIds: Set(p.collectionIds), liked: p.liked, order: p.items.map(\.id))
+                                         collectionIds: Set(p.collectionIds), liked: p.liked, order: p.items.map(\.id),
+                                         explicit: p.explicit ?? false)
             likesText = p.likeCount.map(String.init) ?? ""
             viewsText = p.viewOverride.map(String.init) ?? ""
             commentsText = p.commentTotal.map(String.init) ?? ""
@@ -409,6 +419,9 @@ struct EditorView: View {
                 }
                 TextField("Description", text: binding(\.description, ""), axis: .vertical).lineLimit(2...8)
                 Toggle("Liked", isOn: binding(\.liked, false))
+                if store.settings.explicitMode || (edit?.explicit ?? false) {
+                    Toggle("18+ post", isOn: binding(\.explicit, false))
+                }
             }
             .listRowBackground(Color.white.opacity(0.06))
 

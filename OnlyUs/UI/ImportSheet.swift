@@ -90,6 +90,11 @@ struct ImportSheet: View {
 
                 Section {
                     Toggle("Like right away", isOn: $options.liked)
+                    if store.settings.explicitMode {
+                        Toggle("18+ post", isOn: $options.explicit)
+                    }
+                } footer: {
+                    if store.settings.explicitMode { Text("18+ posts get 18+ comments, including your 18+ packs for their tags.") }
                 }
                 .listRowBackground(Color.white.opacity(0.06))
             }

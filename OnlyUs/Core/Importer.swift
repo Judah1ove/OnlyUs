@@ -112,6 +112,7 @@ struct ImportOptions {
     var categories: [String] = []
     var collectionIds: [String] = []
     var liked = false
+    var explicit = false
 }
 
 @MainActor
@@ -179,7 +180,8 @@ final class Importer: ObservableObject {
                     description: o.description.trimmingCharacters(in: .whitespacesAndNewlines),
                     createdAt: created, liked: o.liked, likedAt: o.liked ? created : nil,
                     viewCount: 0, lastViewedAt: nil, coverVersion: 0, items: items,
-                    tagIds: tagIds, categoryIds: catIds, collectionIds: o.collectionIds
+                    tagIds: tagIds, categoryIds: catIds, collectionIds: o.collectionIds,
+                    explicit: o.explicit ? true : nil
                 )
             }
             var posts: [Post] = []

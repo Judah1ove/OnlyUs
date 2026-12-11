@@ -52,9 +52,15 @@ final class LibraryStore: ObservableObject {
             packs[i].style = "classic"
             changed = true
         }
-        for b in CommentPacks.builtIn where !packs.contains(where: { $0.id == b.id }) {
-            packs.append(b)
-            changed = true
+        for b in CommentPacks.builtIn {
+            if let i = packs.firstIndex(where: { $0.id == b.id }) {
+                // Fill in built-in comments added since; never remove anything you wrote.
+                let missing = b.comments.filter { !packs[i].comments.contains($0) }
+                if b.style == "explicit", !missing.isEmpty { packs[i].comments += missing; changed = true }
+            } else {
+                packs.append(b)
+                changed = true
+            }
         }
         if changed { doc.commentPacks = packs }
     }
@@ -198,6 +204,7 @@ final class LibraryStore: ObservableObject {
         var collectionIds: Set<String>
         var liked: Bool
         var order: [String]
+        var explicit: Bool = false
     }
 
     func savePost(_ id: String, _ e: PostEdit) {
@@ -210,6 +217,7 @@ final class LibraryStore: ObservableObject {
             p.categoryIds = catIds
             p.collectionIds = Array(e.collectionIds)
             if p.liked != e.liked { p.liked = e.liked; p.likedAt = e.liked ? Date() : nil }
+            p.explicit = e.explicit ? true : nil
             let byId = Dictionary(uniqueKeysWithValues: p.items.map { ($0.id, $0) })
             let ordered = e.order.compactMap { byId[$0] }
             if ordered.count == p.items.count { p.items = ordered }
@@ -468,6 +476,10 @@ final class LibraryStore: ObservableObject {
         guard !t.isEmpty else { return }
         hideFakeComment(fake.id)
         addComment(postId, t, author: fake.user, likes: fake.likes, colorIndex: fake.colorIndex, date: fake.date)
+    }
+
+    func setExplicit(_ ids: Set<String>, _ on: Bool) {
+        mutate { d in for i in d.posts.indices where ids.contains(d.posts[i].id) { d.posts[i].explicit = on ? true : nil } }
     }
 
     func setEngagement(_ postId: String, likes: Int?, views: Int?, comments: Int?) {
