@@ -254,7 +254,6 @@ private struct FeedPage<Header: View>: View {
         }
         .background(Color.black)
         .gesture(dragGesture)
-        .accessibilityIdentifier("feed.page")
     }
 
     // MARK: Video
@@ -279,7 +278,6 @@ private struct FeedPage<Header: View>: View {
                     player.toggle()
                 }
             }
-            .accessibilityIdentifier("feed.video")
 
             if active, let err = player.error {
                 Text(err).font(.subheadline).foregroundStyle(.white).multilineTextAlignment(.center).padding(30)

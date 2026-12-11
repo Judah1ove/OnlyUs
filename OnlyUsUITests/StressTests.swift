@@ -35,8 +35,11 @@ final class StressTests: XCTestCase {
         }
     }
 
+    /// Waits up to 6 s for the element to exist and be tappable (animations finish), then taps.
     private func tap(_ element: XCUIElement, _ what: String) {
         require(element, what)
+        let deadline = Date().addingTimeInterval(6)
+        while !element.isHittable && Date() < deadline { usleep(150_000) }
         if !element.isHittable {
             shot("FAIL-not-hittable-\(what)")
             XCTFail("Not hittable: \(what)")
@@ -76,7 +79,6 @@ final class StressTests: XCTestCase {
 
             // Vertical: swipe around, tap, come back.
             tap(app.buttons["tab.vertical"], "tab vertical (round \(round))")
-            let page = app.otherElements["feed.video"].firstMatch
             sleep(2)
             if round == 0 { shot("vertical-x") }
             app.swipeUp()
@@ -86,7 +88,6 @@ final class StressTests: XCTestCase {
             app.tap()  // X style: show controls
             sleep(1)
             if round == 0 { shot("vertical-x-controls") }
-            _ = page
             if !app.buttons["tab.home"].isHittable { app.tap(); sleep(1) }
             tap(app.buttons["tab.home"], "tab home from vertical (round \(round))")
 

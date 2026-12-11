@@ -3,7 +3,6 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject private var store: LibraryStore
     @EnvironmentObject private var nav: AppNav
-    @State private var section = 0
     @State private var sort: SortMode = .recent
     @State private var discoverSeed = UInt64.random(in: 1...UInt64.max)
 
@@ -15,7 +14,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     header
-                    CategorySelector(options: sections, selection: $section)
+                    CategorySelector(options: sections, selection: $nav.homeSection)
                     if store.posts.isEmpty {
                         EmptyStateView(title: "Your private library",
                                        message: "Add photos and videos from your iPhone. They're copied into Only Us, encrypted, and never leave this device.",
@@ -46,7 +45,7 @@ struct HomeView: View {
     @ViewBuilder private var content: some View {
         let posts = store.posts
         let trending = Discovery.trendingIds(posts)
-        switch section {
+        switch nav.homeSection {
         case 0:
             let cont = Discovery.continueWatching(posts)
             if !cont.isEmpty {

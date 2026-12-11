@@ -35,6 +35,8 @@ final class AppNav: ObservableObject {
     @Published var verticalPath = NavigationPath()
     @Published var profilePath = NavigationPath()
     @Published var immersive = false
+    @Published var homeSection = 0
+    private var lastPush = Date.distantPast
     @Published var showAdd = false
     @Published var showPhotoPicker = false
     @Published var showFileImporter = false
@@ -50,6 +52,9 @@ final class AppNav: ObservableObject {
     func showActions(_ id: String) { actionsFor = PostRef(id: id) }
 
     func push(_ r: Route) {
+        // Ignore a second push fired during the first one's animation (double taps).
+        guard Date().timeIntervalSince(lastPush) > 0.45 else { return }
+        lastPush = Date()
         switch tab {
         case .home: homePath.append(r)
         case .vertical: verticalPath.append(r)
@@ -184,25 +189,17 @@ struct RootView: View {
             .background(PostActionsHost(nav: nav))
     }
 
+    /// Only the current tab's navigation stack exists at a time. Hidden stacks layered under
+    /// the visible one could swallow taps; each tab's path is kept in AppNav, so switching back
+    /// returns to the same screen.
     @ViewBuilder private var tabStacks: some View {
-        ZStack {
-            NavigationStack(path: $nav.homePath) {
-                HomeView().routes()
-            }
-            .opacity(nav.tab == .home ? 1 : 0)
-            .allowsHitTesting(nav.tab == .home)
-
-            if nav.tab == .vertical {
-                NavigationStack(path: $nav.verticalPath) {
-                    VerticalFeedView(title: nil, ids: nil, start: nil).routes()
-                }
-            }
-
-            NavigationStack(path: $nav.profilePath) {
-                ProfileView().routes()
-            }
-            .opacity(nav.tab == .profile ? 1 : 0)
-            .allowsHitTesting(nav.tab == .profile)
+        switch nav.tab {
+        case .home:
+            NavigationStack(path: $nav.homePath) { HomeView().routes() }
+        case .vertical:
+            NavigationStack(path: $nav.verticalPath) { VerticalFeedView(title: nil, ids: nil, start: nil).routes() }
+        case .profile:
+            NavigationStack(path: $nav.profilePath) { ProfileView().routes() }
         }
     }
 }
