@@ -128,11 +128,12 @@ struct MediaCard: View {
                     Text(meta(s)).font(.caption).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
                     HStack(spacing: 2) {
                         EngagementButton(systemImage: post.liked ? "heart.fill" : "heart",
+                                         label: s.showInteractionCounts ? store.shownLikes(post).map(Format.count) : nil,
                                          tint: post.liked ? accent : .white, active: post.liked) {
                             store.toggleLike(post.id)
                         }
                         EngagementButton(systemImage: "bubble.left",
-                                         label: s.showInteractionCounts ? countLabel(store.commentCount(post.id)) : nil) {
+                                         label: s.showInteractionCounts ? countLabel(store.shownComments(post)) : nil) {
                             showComments = true
                         }
                         Spacer()
@@ -153,7 +154,7 @@ struct MediaCard: View {
 
     private func meta(_ s: AppSettings) -> String {
         var parts = [s.atHandle]
-        if s.showViewCounts { parts.append(Format.views(post.viewCount)) }
+        if s.showViewCounts { parts.append(Format.views(store.shownViews(post))) }
         parts.append(Format.relative(post.createdAt))
         return parts.joined(separator: " · ")
     }
@@ -196,7 +197,7 @@ struct CompactCard: View {
                     Text(post.title.isEmpty ? Format.date(post.createdAt) : post.title)
                         .font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
                     if store.settings.showViewCounts {
-                        Text("\(Format.views(post.viewCount)) · \(Format.relative(post.createdAt))")
+                        Text("\(Format.views(store.shownViews(post))) · \(Format.relative(post.createdAt))")
                             .font(.caption2).foregroundStyle(Theme.dim).lineLimit(1)
                     }
                 }

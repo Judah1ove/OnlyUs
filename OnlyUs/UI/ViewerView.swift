@@ -169,13 +169,14 @@ struct ViewerView: View {
                 ProfileAvatar(size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(s.displayName.isEmpty ? s.atHandle : s.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                    Text(([s.showViewCounts ? Format.views(post.viewCount) : nil, Format.date(post.createdAt)].compactMap { $0 }).joined(separator: " · "))
+                    Text(([s.showViewCounts ? Format.views(store.shownViews(post)) : nil, Format.date(post.createdAt)].compactMap { $0 }).joined(separator: " · "))
                         .font(.caption).foregroundStyle(.white.opacity(0.65))
                 }
                 Spacer()
             }
             HStack(spacing: 4) {
-                EngagementButton(systemImage: post.liked ? "heart.fill" : "heart", label: post.liked ? "Liked" : "Like",
+                EngagementButton(systemImage: post.liked ? "heart.fill" : "heart",
+                                 label: store.shownLikes(post).map(Format.count) ?? (post.liked ? "Liked" : "Like"),
                                  tint: post.liked ? accent : .white, active: post.liked) { store.toggleLike(post.id) }
                 EngagementButton(systemImage: "bubble.left", label: commentLabel(post)) { showComments = true }
                 EngagementButton(systemImage: "rectangle.stack.badge.plus", label: nil) { showCollections = true }
@@ -212,24 +213,30 @@ struct ViewerView: View {
     }
 
     private func commentLabel(_ post: Post) -> String {
-        let n = store.commentCount(post.id)
+        let n = store.shownComments(post)
         return n == 0 ? "Comment" : Format.count(n)
     }
 
     private func commentsPreview(_ post: Post) -> some View {
-        let comments = store.comments(post.id)
+        let own = store.comments(post.id)
+        let top = store.simulated ? Engagement.comments(post, limit: 1).first : nil
         return Button { showComments = true } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Private comments").font(.subheadline.weight(.bold))
-                    Text("\(comments.count)").font(.subheadline).foregroundStyle(Theme.dim)
+                    Text("Comments").font(.subheadline.weight(.bold))
+                    Text(Format.count(store.shownComments(post))).font(.subheadline).foregroundStyle(Theme.dim)
                     Spacer()
                     Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(Theme.dim)
                 }
-                if let last = comments.last {
+                if let last = own.last {
                     Text(last.body).font(.subheadline).foregroundStyle(.white.opacity(0.8)).lineLimit(2)
+                } else if let top {
+                    HStack(spacing: 8) {
+                        FakeAvatar(name: top.user, colorIndex: top.colorIndex, size: 24)
+                        Text(top.text).font(.subheadline).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
+                    }
                 } else {
-                    Text("Add a note only you can see").font(.subheadline).foregroundStyle(Theme.dim)
+                    Text("Add a comment").font(.subheadline).foregroundStyle(Theme.dim)
                 }
             }
             .foregroundStyle(.white)
@@ -279,6 +286,7 @@ struct PlayerControlsBar: View {
             HStack(spacing: compact ? 10 : 14) {
                 Text("\(Format.duration(Int64(position * 1000))) / \(Format.duration(Int64(duration * 1000)))")
                     .font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.75))
+                    .lineLimit(1).fixedSize()
                 Spacer()
                 if !compact {
                     controlButton("gobackward.10") { player.seek(by: -10) }
@@ -396,6 +404,23 @@ struct ZoomablePhoto: View {
 
 // MARK: - Comments
 
+struct FakeAvatar: View {
+    let name: String
+    let colorIndex: Int
+    var size: CGFloat = 36
+    private static let colors: [Color] = [
+        Color(red: 0.95, green: 0.35, blue: 0.55), Color(red: 0.55, green: 0.4, blue: 0.95), Color(red: 0.25, green: 0.65, blue: 0.95),
+        Color(red: 0.95, green: 0.6, blue: 0.25), Color(red: 0.3, green: 0.8, blue: 0.6), Color(red: 0.85, green: 0.3, blue: 0.3)
+    ]
+    var body: some View {
+        Circle()
+            .fill(LinearGradient(colors: [Self.colors[colorIndex % 6], Self.colors[(colorIndex + 2) % 6].opacity(0.7)],
+                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay(Text(String(name.prefix(1)).uppercased()).font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(.white))
+            .frame(width: size, height: size)
+    }
+}
+
 struct CommentsSheet: View {
     let postId: String
     @EnvironmentObject private var store: LibraryStore
@@ -405,28 +430,38 @@ struct CommentsSheet: View {
     @FocusState private var focused: Bool
 
     var body: some View {
+        let post = store.post(postId)
+        let own = store.comments(postId)
+        let fake = (post != nil && store.simulated) ? Engagement.comments(post!) : []
         VStack(spacing: 0) {
             HStack {
-                Text("Private comments").font(.headline)
-                Text("\(store.commentCount(postId))").foregroundStyle(Theme.dim)
+                Spacer()
+                Text("\(post.map { Format.count(store.shownComments($0)) } ?? "0") comments").font(.subheadline.weight(.bold))
                 Spacer()
             }
-            .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 10)
-            let comments = store.comments(postId)
-            if comments.isEmpty {
+            .padding(.top, 18).padding(.bottom, 10)
+            if own.isEmpty && fake.isEmpty {
                 Spacer()
-                Text("Only you can see comments. They're encrypted with the rest of your library.")
+                Text("No comments yet. Yours are encrypted with the rest of your library.")
                     .font(.subheadline).foregroundStyle(Theme.dim).multilineTextAlignment(.center).padding(30)
                 Spacer()
             } else {
                 List {
-                    ForEach(comments) { c in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(c.body).foregroundStyle(.white)
-                            Text(Format.relative(c.createdAt) + (c.editedAt != nil ? " · edited" : ""))
-                                .font(.caption).foregroundStyle(Theme.dim)
+                    ForEach(own.reversed()) { c in
+                        HStack(alignment: .top, spacing: 10) {
+                            ProfileAvatar(size: 36)
+                            VStack(alignment: .leading, spacing: 3) {
+                                HStack(spacing: 6) {
+                                    Text(store.settings.atHandle).font(.caption.weight(.semibold)).foregroundStyle(Theme.dim)
+                                    Text("You").font(.caption2.weight(.bold)).foregroundStyle(accent)
+                                }
+                                Text(c.body).foregroundStyle(.white)
+                                Text(Format.relative(c.createdAt) + (c.editedAt != nil ? " · edited" : ""))
+                                    .font(.caption).foregroundStyle(Theme.dim)
+                            }
                         }
                         .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                         .swipeActions {
                             Button(role: .destructive) { store.deleteComment(postId, c.id) } label: { Label("Delete", systemImage: "trash") }
                             Button { editing = c; text = c.body; focused = true } label: { Label("Edit", systemImage: "pencil") }
@@ -435,6 +470,29 @@ struct CommentsSheet: View {
                             Button { editing = c; text = c.body; focused = true } label: { Label("Edit", systemImage: "pencil") }
                             Button(role: .destructive) { store.deleteComment(postId, c.id) } label: { Label("Delete", systemImage: "trash") }
                         }
+                    }
+                    ForEach(fake) { c in
+                        HStack(alignment: .top, spacing: 10) {
+                            FakeAvatar(name: c.user, colorIndex: c.colorIndex)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(c.user).font(.caption.weight(.semibold)).foregroundStyle(Theme.dim)
+                                Text(c.text).foregroundStyle(.white)
+                                Text(Format.relative(c.date)).font(.caption).foregroundStyle(Theme.dim)
+                            }
+                            Spacer(minLength: 8)
+                            VStack(spacing: 2) {
+                                Image(systemName: "heart").font(.system(size: 14))
+                                Text(Format.count(c.likes)).font(.caption2)
+                            }
+                            .foregroundStyle(Theme.dim)
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    }
+                    if !fake.isEmpty {
+                        Text("Other comments are simulated on this iPhone for fun. Only your own comments are saved.")
+                            .font(.caption2).foregroundStyle(Theme.dim)
+                            .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     }
                 }
                 .listStyle(.plain)
@@ -460,7 +518,7 @@ struct CommentsSheet: View {
             }
             .padding(14)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.fraction(0.7), .large])
         .glassSheetBackground()
     }
 }

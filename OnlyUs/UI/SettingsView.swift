@@ -93,6 +93,7 @@ struct SettingsView: View {
                 Text("Medium").tag(CardSize.medium)
                 Text("Small (grid)").tag(CardSize.small)
             }
+            Toggle("Simulated likes & comments", isOn: bind(\.simulatedEngagement))
             Toggle("Show titles", isOn: bind(\.showTitles))
             Toggle("Show view counts", isOn: bind(\.showViewCounts))
             Toggle("Show comment counts", isOn: bind(\.showInteractionCounts))

@@ -113,16 +113,18 @@ struct VaultImage: View {
     @State private var image: UIImage?
 
     var body: some View {
-        ZStack {
-            background
-            if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: contentMode)
-                    .transition(.opacity)
+        // The colour decides the size; the image only fills it. A fill-mode image must never
+        // grow the view beyond the space it was given.
+        background
+            .overlay {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .aspectRatio(contentMode: contentMode)
+                        .transition(.opacity)
+                }
             }
-        }
-        .clipped()
+            .clipped()
         .task(id: key) {
             guard let key else { image = nil; return }
             if let hit = store.images.peek(key) { image = hit; return }

@@ -101,7 +101,11 @@ struct ProfileView: View {
             stat("\(posts.count)", "Posts")
             stat("\(videos)", "Videos")
             stat("\(photos)", "Photos")
-            stat("\(liked)", "Liked")
+            if store.simulated {
+                stat(Format.count(posts.reduce(0) { $0 + Engagement.likes($1) }), "Likes")
+            } else {
+                stat("\(liked)", "Liked")
+            }
         }
         .padding(.vertical, 12)
         .glass(radius: 18)

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// X-style vertical video feed: videos only, one per page. The playback bar sits between the
-/// video and the info panel, and actions run in a horizontal row (no side toolbar).
+/// TikTok-style vertical feed: full-screen videos, swipe up/down between them, actions in a
+/// column on the right, caption bottom-left, thin scrub bar along the bottom. Videos only.
 struct VerticalFeedView: View {
     let title: String?
     let ids: [String]?
@@ -20,32 +20,34 @@ struct VerticalFeedView: View {
     @State private var built = false
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            VStack(spacing: 0) {
-                topBar
+        GeometryReader { outer in
+            let insets = outer.safeAreaInsets
+            // Leave room for the floating tab bar on the Vertical tab.
+            let bottomInset = insets.bottom + (title == nil ? 78 : 12)
+            ZStack(alignment: .top) {
+                Color.black.ignoresSafeArea()
                 if entries.isEmpty {
-                    Spacer()
                     EmptyStateView(title: "No videos yet",
-                                   message: "Vertical plays your videos one after another. Add some videos to get started.",
+                                   message: "Vertical plays your videos full screen, one after another. Add some videos to get started.",
                                    actionTitle: title == nil ? "Add media" : nil) { nav.showAdd = true }
-                    Spacer()
+                        .frame(maxHeight: .infinity)
                 } else {
-                    GeometryReader { g in
-                        let h = g.size.height
-                        ZStack {
-                            ForEach(visibleIndices, id: \.self) { i in
-                                FeedPage(entry: entries[i], isCurrent: i == current, dragGesture: pageDrag(height: h))
-                                    .frame(width: g.size.width, height: h)
-                                    .offset(y: CGFloat(i - current) * h + drag)
-                            }
+                    let h = outer.size.height + insets.top + insets.bottom
+                    ZStack(alignment: .top) {
+                        ForEach(visibleIndices, id: \.self) { i in
+                            FeedPage(entry: entries[i], isCurrent: i == current,
+                                     topInset: insets.top, bottomInset: bottomInset,
+                                     dragGesture: pageDrag(height: h))
+                                .frame(width: outer.size.width, height: h)
+                                .offset(y: CGFloat(i - current) * h + drag)
                         }
-                        .frame(width: g.size.width, height: h, alignment: .top)
-                        .clipped()
                     }
+                    .frame(width: outer.size.width, height: h, alignment: .top)
+                    .clipped()
+                    .ignoresSafeArea()
                 }
+                topBar
             }
-            .padding(.bottom, title == nil ? 78 : 0)
         }
         .onAppear {
             player.claim(token)
@@ -62,23 +64,48 @@ struct VerticalFeedView: View {
     }
 
     @ViewBuilder private var topBar: some View {
-        HStack(spacing: 10) {
+        ZStack {
             if let title {
-                GlassIconButton(systemImage: "chevron.left", size: 38) { dismiss() }
-                Text(title).font(.headline).foregroundStyle(.white).lineLimit(1)
-                Spacer()
+                HStack(spacing: 10) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "chevron.left").font(.system(size: 20, weight: .semibold)).foregroundStyle(.white)
+                            .frame(width: 40, height: 40).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Text(title).font(.headline).foregroundStyle(.white).lineLimit(1)
+                    Spacer()
+                }
             } else {
-                Spacer()
-                Chip(text: "For you", selected: store.settings.feedOrder == .forYou) { setOrder(.forYou) }
-                Chip(text: "Latest", selected: store.settings.feedOrder == .latest) { setOrder(.latest) }
-                Spacer()
+                HStack(spacing: 22) {
+                    feedTab("For You", .forYou)
+                    feedTab("Latest", .latest)
+                }
             }
-            if !entries.isEmpty {
-                Text("\(current + 1)/\(entries.count)").font(.caption.monospacedDigit()).foregroundStyle(Theme.dim)
+            HStack {
+                Spacer()
+                Button { player.setMuted(!player.muted) } label: {
+                    Image(systemName: player.muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                        .font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                        .frame(width: 40, height: 40).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 4).padding(.bottom, 8)
+        .shadow(color: .black.opacity(0.45), radius: 4)
+        .padding(.horizontal, 12)
+        .padding(.top, 2)
+    }
+
+    private func feedTab(_ label: String, _ order: FeedOrder) -> some View {
+        let on = store.settings.feedOrder == order
+        return Button { setOrder(order) } label: {
+            VStack(spacing: 5) {
+                Text(label).font(.system(size: 17, weight: on ? .bold : .semibold))
+                    .foregroundStyle(on ? .white : .white.opacity(0.6))
+                Capsule().fill(on ? Color.white : .clear).frame(width: 28, height: 3)
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     private func setOrder(_ o: FeedOrder) {
@@ -129,9 +156,9 @@ struct VerticalFeedView: View {
                 let t = v.translation.height
                 let predicted = v.predictedEndTranslation.height
                 var next = current
-                if t < -height * 0.18 || predicted < -height * 0.5 { next = min(current + 1, entries.count - 1) }
-                if t > height * 0.18 || predicted > height * 0.5 { next = max(current - 1, 0) }
-                withAnimation(.spring(response: 0.38, dampingFraction: 0.9)) {
+                if t < -height * 0.15 || predicted < -height * 0.45 { next = min(current + 1, entries.count - 1) }
+                if t > height * 0.15 || predicted > height * 0.45 { next = max(current - 1, 0) }
+                withAnimation(.spring(response: 0.36, dampingFraction: 0.92)) {
                     current = next
                     drag = 0
                 }
@@ -142,6 +169,8 @@ struct VerticalFeedView: View {
 private struct FeedPage: View {
     let entry: VerticalFeedView.Entry
     let isCurrent: Bool
+    let topInset: CGFloat
+    let bottomInset: CGFloat
     let dragGesture: AnyGesture<DragGesture.Value>
     @EnvironmentObject private var store: LibraryStore
     @EnvironmentObject private var player: PlayerController
@@ -149,104 +178,123 @@ private struct FeedPage: View {
     @Environment(\.accent) private var accent
     @State private var heart = false
     @State private var showComments = false
-    @State private var showActions = false
+    @State private var showOptions = false
     @State private var showCollections = false
-    @State private var fill = false
+    @State private var fillOverride: Bool?
+
+    /// Portrait videos fill the screen like TikTok; landscape ones fit unless you switch.
+    private var fill: Bool { fillOverride ?? (entry.item.aspect == 0 || entry.item.aspect < 0.9) }
 
     var body: some View {
         let post = store.post(entry.postId)
-        VStack(spacing: 8) {
-            ZStack {
-                Color.black
+        ZStack {
+            Color.black
+            Group {
                 if isCurrent && player.currentId == entry.item.id {
                     VideoSurface(player: player.player, gravity: fill ? .resizeAspectFill : .resizeAspect)
                 } else {
                     VaultImage(key: entry.item.thumbKey, contentMode: fill ? .fill : .fit, background: .black)
                 }
-                if isCurrent, let err = player.error, player.currentId == entry.item.id {
-                    Text(err).font(.subheadline).foregroundStyle(.white).multilineTextAlignment(.center).padding(24)
-                } else if isCurrent && player.isBuffering {
-                    ProgressView().tint(.white)
-                } else if isCurrent && !player.isPlaying && player.currentId == entry.item.id {
-                    Image(systemName: "play.fill").font(.system(size: 44)).foregroundStyle(.white.opacity(0.85))
-                }
-                if heart {
-                    Image(systemName: "heart.fill").font(.system(size: 96)).foregroundStyle(accent)
-                        .transition(.scale.combined(with: .opacity))
-                }
             }
-            .clipped()
             .contentShape(Rectangle())
             .onTapGesture(count: 2) { like() }
             .onTapGesture { if isCurrent { player.toggle() } }
-            .gesture(dragGesture)
 
-            PlayerControlsBar(item: entry.item, compact: true)
-                .padding(.horizontal, 10)
+            if isCurrent, let err = player.error, player.currentId == entry.item.id {
+                Text(err).font(.subheadline).foregroundStyle(.white).multilineTextAlignment(.center).padding(30)
+                    .allowsHitTesting(false)
+            } else if isCurrent && player.isBuffering {
+                ProgressView().tint(.white).allowsHitTesting(false)
+            } else if isCurrent && !player.isPlaying && player.currentId == entry.item.id {
+                Image(systemName: "play.fill").font(.system(size: 54)).foregroundStyle(.white.opacity(0.75))
+                    .shadow(color: .black.opacity(0.4), radius: 8)
+                    .allowsHitTesting(false)
+            }
+            if heart {
+                Image(systemName: "heart.fill").font(.system(size: 110)).foregroundStyle(accent)
+                    .shadow(color: .black.opacity(0.3), radius: 10)
+                    .transition(.scale.combined(with: .opacity))
+                    .allowsHitTesting(false)
+            }
 
-            if store.settings.feedShowInfo, let post {
-                infoPanel(post)
-                    .padding(.horizontal, 10)
-                    .gesture(dragGesture)
+            if let post {
+                VStack(spacing: 0) {
+                    Spacer()
+                    HStack(alignment: .bottom, spacing: 12) {
+                        caption(post)
+                        Spacer(minLength: 0)
+                        actionColumn(post)
+                    }
+                    .padding(.leading, 14).padding(.trailing, 8)
+                    ScrubBar(item: entry.item, isCurrent: isCurrent)
+                        .padding(.horizontal, 8)
+                        .padding(.top, 6)
+                }
+                .padding(.bottom, bottomInset)
             }
         }
-        .padding(.bottom, 6)
+        .gesture(dragGesture)
         .sheet(isPresented: $showComments) { CommentsSheet(postId: entry.postId) }
         .sheet(isPresented: $showCollections) { CollectionPickerSheet(postIds: [entry.postId]) }
-        .modifier(OptionalPostActions(post: post, isPresented: $showActions))
-    }
-
-    private func infoPanel(_ post: Post) -> some View {
-        let s = store.settings
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                ProfileAvatar(size: 36)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(s.displayName.isEmpty ? s.atHandle : s.displayName).font(.subheadline.weight(.bold)).foregroundStyle(.white)
-                    Text("\(s.atHandle) · \(Format.relative(post.createdAt))").font(.caption).foregroundStyle(.white.opacity(0.6))
-                }
-                Spacer()
-                Button { nav.push(.viewer(post.id)) } label: {
-                    Text("Open").font(.caption.weight(.bold)).foregroundStyle(.white)
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .background(Color.white.opacity(0.12), in: Capsule())
-                }
-                .buttonStyle(.plain)
-            }
-            if s.showTitles, !post.title.isEmpty {
-                Text(post.title).font(.subheadline).foregroundStyle(.white).lineLimit(2)
-            }
-            let labels = store.tags(of: post)
-            if !labels.isEmpty {
-                Text(labels.map { "#\($0.name)" }.joined(separator: " ")).font(.caption.weight(.semibold)).foregroundStyle(accent).lineLimit(1)
-            }
-            HStack(spacing: 0) {
-                EngagementButton(systemImage: post.liked ? "heart.fill" : "heart", tint: post.liked ? accent : .white, active: post.liked) {
-                    store.toggleLike(post.id)
-                }
-                Spacer()
-                EngagementButton(systemImage: "bubble.left", label: s.showInteractionCounts ? countText(store.commentCount(post.id)) : nil) { showComments = true }
-                Spacer()
-                EngagementButton(systemImage: "rectangle.stack.badge.plus") { showCollections = true }
-                Spacer()
-                if s.showViewCounts {
-                    HStack(spacing: 5) {
-                        Image(systemName: "chart.bar").font(.system(size: 18))
-                        Text(Format.count(post.viewCount)).font(.subheadline.weight(.semibold))
-                    }
-                    .foregroundStyle(.white.opacity(0.8))
-                    Spacer()
-                }
-                EngagementButton(systemImage: fill ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") { fill.toggle() }
-                EngagementButton(systemImage: "ellipsis") { showActions = true }
-            }
-            .padding(.horizontal, -6)
+        .sheet(isPresented: $showOptions) {
+            FeedOptionsSheet(postId: entry.postId, fill: Binding(get: { fill }, set: { fillOverride = $0 }))
         }
-        .padding(14)
-        .glass(post.coverKey, radius: 18, ambientOpacity: 0.55)
     }
 
-    private func countText(_ n: Int) -> String? { n > 0 ? Format.count(n) : nil }
+    private func caption(_ post: Post) -> some View {
+        let s = store.settings
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(s.displayName.isEmpty ? s.atHandle : s.displayName)
+                .font(.system(size: 16, weight: .bold))
+            if s.showTitles, !post.title.isEmpty {
+                Text(post.title).font(.system(size: 15)).lineLimit(3)
+            }
+            let tags = store.tags(of: post)
+            if !tags.isEmpty {
+                Text(tags.map { "#\($0.name)" }.joined(separator: " ")).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+            }
+            HStack(spacing: 6) {
+                Image(systemName: "music.note").font(.system(size: 12, weight: .bold))
+                Text("Original audio · \(s.atHandle)").font(.system(size: 13)).lineLimit(1)
+            }
+            .opacity(0.9)
+        }
+        .foregroundStyle(.white)
+        .shadow(color: .black.opacity(0.55), radius: 3, x: 0, y: 1)
+        .padding(.bottom, 4)
+    }
+
+    private func actionColumn(_ post: Post) -> some View {
+        let s = store.settings
+        return VStack(spacing: 18) {
+            Button { nav.select(.profile) } label: {
+                ProfileAvatar(size: 50)
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 4)
+            columnButton(post.liked ? "heart.fill" : "heart",
+                         s.showInteractionCounts ? (store.shownLikes(post).map(Format.count) ?? (post.liked ? "Liked" : "Like")) : nil,
+                         tint: post.liked ? accent : .white) {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { store.toggleLike(post.id) }
+            }
+            columnButton("ellipsis.bubble.fill", s.showInteractionCounts ? Format.count(store.shownComments(post)) : nil) { showComments = true }
+            columnButton("rectangle.stack.fill.badge.plus", "Add") { showCollections = true }
+            columnButton("ellipsis", nil) { showOptions = true }
+        }
+        .shadow(color: .black.opacity(0.45), radius: 4, x: 0, y: 1)
+    }
+
+    private func columnButton(_ icon: String, _ label: String?, tint: Color = .white, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: icon).font(.system(size: 30, weight: .semibold)).foregroundStyle(tint)
+                    .frame(width: 48, height: 40)
+                if let label { Text(label).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
 
     private func like() {
         if let p = store.post(entry.postId), !p.liked { store.toggleLike(p.id) }
@@ -255,10 +303,110 @@ private struct FeedPage: View {
     }
 }
 
-private struct OptionalPostActions: ViewModifier {
-    let post: Post?
-    @Binding var isPresented: Bool
-    func body(content: Content) -> some View {
-        if let post { content.postActions(post, isPresented: $isPresented) } else { content }
+/// Thin TikTok-style progress line; drag along it to scrub.
+private struct ScrubBar: View {
+    let item: MediaItem
+    let isCurrent: Bool
+    @EnvironmentObject private var player: PlayerController
+    @State private var dragging = false
+    @State private var value: Double = 0
+
+    var body: some View {
+        let active = isCurrent && player.currentId == item.id
+        let duration = active && player.duration > 0 ? player.duration : Double(item.durationMs) / 1000
+        let position = dragging ? value : (active ? player.position : 0)
+        let frac = duration > 0 ? min(max(position / duration, 0), 1) : 0
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.white.opacity(0.28)).frame(height: dragging ? 6 : 2.5)
+                Capsule().fill(.white.opacity(0.95)).frame(width: max(0, g.size.width * frac), height: dragging ? 6 : 2.5)
+                if dragging {
+                    Circle().fill(.white).frame(width: 14, height: 14).offset(x: g.size.width * frac - 7)
+                }
+            }
+            .frame(width: g.size.width, height: g.size.height)
+            .contentShape(Rectangle())
+            .highPriorityGesture(DragGesture(minimumDistance: 0)
+                .onChanged { v in
+                    guard active else { return }
+                    dragging = true
+                    value = min(max(v.location.x / max(g.size.width, 1), 0), 1) * duration
+                }
+                .onEnded { _ in
+                    guard active else { return }
+                    player.seek(to: value)
+                    dragging = false
+                })
+        }
+        .frame(height: 24)
+        .overlay(alignment: .top) {
+            if dragging {
+                Text("\(Format.duration(Int64(position * 1000))) / \(Format.duration(Int64(duration * 1000)))")
+                    .font(.system(size: 22, weight: .bold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 4)
+                    .offset(y: -44)
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: dragging)
+    }
+}
+
+/// The "…" sheet in Vertical: speed, framing, loop and post actions.
+private struct FeedOptionsSheet: View {
+    let postId: String
+    @Binding var fill: Bool
+    @EnvironmentObject private var store: LibraryStore
+    @EnvironmentObject private var player: PlayerController
+    @EnvironmentObject private var nav: AppNav
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accent) private var accent
+    @State private var confirmDelete = false
+    private let speeds: [Float] = [0.5, 0.75, 1, 1.25, 1.5, 2]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("Playback speed").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.dim)
+            HStack(spacing: 6) {
+                ForEach(speeds, id: \.self) { s in
+                    Chip(text: s == 1 ? "1×" : "\(String(format: "%g", s))×", selected: player.rate == s) { player.setRate(s) }
+                }
+            }
+            HStack(spacing: 10) {
+                option(fill ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", fill ? "Fit" : "Fill") { fill.toggle() }
+                option("repeat", player.looping ? "Loop on" : "Loop off", on: player.looping) { player.setLooping(!player.looping) }
+                option(player.muted ? "speaker.slash" : "speaker.wave.2", player.muted ? "Muted" : "Sound") { player.setMuted(!player.muted) }
+            }
+            HStack(spacing: 10) {
+                option("play.rectangle", "Open post") { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { nav.push(.viewer(postId)) } }
+                option("pencil", "Edit") { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { nav.push(.editor(postId)) } }
+                option("trash", "Delete", tint: Theme.danger) { confirmDelete = true }
+            }
+        }
+        .padding(22)
+        .presentationDetents([.height(330)])
+        .glassSheetBackground()
+        .confirmationDialog("Delete this post?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                dismiss()
+                store.deletePosts([postId])
+                store.notify("Post deleted")
+            }
+        } message: {
+            Text("This removes the encrypted copy inside Only Us. Your original photos and videos are not touched.")
+        }
+    }
+
+    private func option(_ icon: String, _ label: String, on: Bool = false, tint: Color = .white, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Image(systemName: icon).font(.system(size: 20))
+                Text(label).font(.caption.weight(.semibold))
+            }
+            .foregroundStyle(tint)
+            .frame(maxWidth: .infinity, minHeight: 66)
+            .background(on ? accent.opacity(0.25) : Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 }

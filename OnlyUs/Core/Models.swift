@@ -107,6 +107,7 @@ struct AppSettings: Codable, Equatable {
     var showViewCounts = true
     var showInteractionCounts = true
     var showBadges = true
+    var simulatedEngagement = true
     // Playback
     var autoplay = true
     var startMuted = false
@@ -152,6 +153,7 @@ struct AppSettings: Codable, Equatable {
         showViewCounts = v(.showViewCounts, d.showViewCounts)
         showInteractionCounts = v(.showInteractionCounts, d.showInteractionCounts)
         showBadges = v(.showBadges, d.showBadges)
+        simulatedEngagement = v(.simulatedEngagement, d.simulatedEngagement)
         autoplay = v(.autoplay, d.autoplay)
         startMuted = v(.startMuted, d.startMuted)
         playbackSpeed = v(.playbackSpeed, d.playbackSpeed)

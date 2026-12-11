@@ -38,17 +38,18 @@ struct GlassBackground: View {
     var ambientOpacity: Double = 0.55
 
     var body: some View {
-        ZStack {
-            if let ambientKey {
-                VaultImage(key: ambientKey, background: .black)
-                    .blur(radius: 40, opaque: true)
-                    .scaleEffect(1.3)
-                    .opacity(ambientOpacity)
-                LinearGradient(colors: [.black.opacity(0.35), .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
+        Color.clear
+            .overlay {
+                if let ambientKey {
+                    VaultImage(key: ambientKey, background: .black)
+                        .blur(radius: 40, opaque: true)
+                        .scaleEffect(1.3)
+                        .opacity(ambientOpacity)
+                    LinearGradient(colors: [.black.opacity(0.35), .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
+                }
             }
-            Rectangle().fill(.ultraThinMaterial).opacity(ambientKey == nil ? 1 : 0.35)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay { Rectangle().fill(.ultraThinMaterial).opacity(ambientKey == nil ? 1 : 0.35) }
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.03)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75)
