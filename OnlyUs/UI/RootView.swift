@@ -97,6 +97,9 @@ struct RootView: View {
     @EnvironmentObject private var importer: Importer
     @StateObject private var nav = AppNav()
     @StateObject private var lock = LockModel()
+    @StateObject private var inbox = InboxImport()
+    @State private var shareItems: [InboxImport.Prepared] = []
+    @State private var importFromShare = false
     @Environment(\.scenePhase) private var scenePhase
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var pendingSources: [PickedSource] = []
@@ -133,6 +136,8 @@ struct RootView: View {
         }
         .onAppear {
             lock.configure(store: store)
+            inbox.publishPublicKey()
+            checkInbox()
             #if DEBUG
             Task { await DebugHooks.run(store: store, importer: importer, nav: nav) }
             #endif
@@ -143,6 +148,8 @@ struct RootView: View {
             case .active:
                 obscured = false
                 lock.didBecomeActive()
+                inbox.publishPublicKey()
+                checkInbox()
             case .inactive:
                 if store.settings.hideInAppSwitcher { obscured = true }
             case .background:
@@ -153,7 +160,8 @@ struct RootView: View {
                 break
             }
         }
-        .onChange(of: lock.locked) { locked in if locked { player.stop() } }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("OUInboxChanged"))) { _ in checkInbox() }
+        .onChange(of: lock.locked) { locked in if locked { player.stop() } else { checkInbox() } }
         .onReceive(NotificationCenter.default.publisher(for: UIScreen.capturedDidChangeNotification)) { _ in
             recording = UIScreen.main.isCaptured
             if recording && store.settings.recordingProtection { player.pause() }
@@ -163,11 +171,13 @@ struct RootView: View {
                 .presentationDetents([.height(250)])
                 .glassSheetBackground()
         }
-        .photosPicker(isPresented: $nav.showPhotoPicker, selection: $pickerItems, maxSelectionCount: nil,
+        .photosPicker(isPresented: $nav.showPhotoPicker, selection: $pickerItems, maxSelectionCount: ShareInbox.maxItems,
                       selectionBehavior: .ordered, matching: .any(of: [.images, .videos]))
         .fileImporter(isPresented: $nav.showFileImporter, allowedContentTypes: [.image, .movie], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result, !urls.isEmpty {
-                pendingSources = urls.map { PickedSource.file($0) }
+                if urls.count > ShareInbox.maxItems { store.notify("Up to \(ShareInbox.maxItems) at a time; the first \(ShareInbox.maxItems) are ready to import") }
+                pendingSources = urls.prefix(ShareInbox.maxItems).map { PickedSource.file($0) }
+                importFromShare = false
                 showImportSheet = true
             }
         }
@@ -175,10 +185,22 @@ struct RootView: View {
             guard !items.isEmpty else { return }
             pendingSources = items.map { PickedSource.photos($0) }
             pickerItems = []
+            importFromShare = false
             showImportSheet = true
         }
         .sheet(isPresented: $showImportSheet) {
-            ImportSheet(sources: pendingSources)
+            let items = shareItems
+            ImportSheet(sources: pendingSources, fromShare: importFromShare,
+                        onCancel: { if importFromShare { inbox.postpone(items); shareItems = [] } },
+                        completion: { failed in
+                            guard importFromShare || !items.isEmpty else { return }
+                            let done = items.enumerated().filter { !failed.contains($0.offset) }.map(\.element)
+                            let kept = items.enumerated().filter { failed.contains($0.offset) }.map(\.element)
+                            inbox.finish(done)
+                            inbox.postpone(kept)
+                            shareItems = []
+                            checkInbox()
+                        })
                 .presentationDetents([.medium, .large])
                 .glassSheetBackground()
         }
@@ -186,6 +208,27 @@ struct RootView: View {
         .environment(\.accent, accent)
         .tint(accent)
         .environmentObject(nav)
+    }
+
+    /// Offers anything shared from Photos or other apps for import.
+    private func checkInbox() {
+        guard !lock.locked, !showImportSheet, importer.progress?.running != true, !inbox.preparing,
+              inbox.pendingCount > 0 else { return }
+        Task {
+            let items = await inbox.prepare()
+            if inbox.unreadable > 0 {
+                store.notify("\(inbox.unreadable) shared item(s) couldn't be opened")
+                inbox.unreadable = 0
+            }
+            guard !items.isEmpty, !showImportSheet else {
+                if !items.isEmpty { inbox.postpone(items) }
+                return
+            }
+            shareItems = items
+            pendingSources = items.map { PickedSource.file($0.temp) }
+            importFromShare = true
+            showImportSheet = true
+        }
     }
 
     @ViewBuilder private var tabs: some View {

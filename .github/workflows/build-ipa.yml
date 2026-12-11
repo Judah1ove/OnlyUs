@@ -15,8 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install tools
+        run: brew install xcodegen ldid
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -46,6 +46,13 @@ jobs:
           test -d build/Build/Products/Release-iphoneos/OnlyUs.app
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/OnlyUs.app Payload/
+          # Unsigned builds carry no entitlements; add the shared App Group (needed by the
+          # Share extension) so sideloading tools register it when they sign.
+          APP=Payload/OnlyUs.app
+          ls "$APP/PlugIns"
+          ldid -SOnlyUsShare/OnlyUsShare.entitlements "$APP/PlugIns/OnlyUsShare.appex/OnlyUsShare"
+          ldid -SOnlyUs/OnlyUs.entitlements "$APP/OnlyUs"
+          ldid -e "$APP/OnlyUs"
           zip -qry OnlyUs.ipa Payload
           size=$(stat -f%z OnlyUs.ipa)
           echo "IPA size: $size bytes"

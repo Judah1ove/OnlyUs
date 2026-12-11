@@ -145,14 +145,16 @@ final class Importer: ObservableObject {
         }
     }
 
-    func start(_ sources: [PickedSource], options o: ImportOptions) {
+    /// `completion` gets the positions of the sources that couldn't be imported.
+    func start(_ sources: [PickedSource], options o: ImportOptions, completion: ((Set<Int>) -> Void)? = nil) {
         guard !sources.isEmpty, progress?.running != true else { return }
         progress = Progress(running: true, done: 0, total: sources.count, failed: 0)
         Task {
             var media: [MediaItem] = []
             var failed = 0
+            var failedIdx = Set<Int>()
             for (i, s) in sources.enumerated() {
-                if let m = await importOne(s) { media.append(m) } else { failed += 1 }
+                if let m = await importOne(s) { media.append(m) } else { failed += 1; failedIdx.insert(i) }
                 progress = Progress(running: true, done: i + 1, total: sources.count, failed: failed)
             }
             let tagIds = store.ensureLabels(o.tags, kind: .tag)
@@ -193,6 +195,7 @@ final class Importer: ObservableObject {
             store.notify(failed == 0 ? "Imported \(ok) item\(ok == 1 ? "" : "s")"
                          : ok == 0 ? "Import failed for \(failed) item\(failed == 1 ? "" : "s")"
                          : "Imported \(ok), \(failed) couldn't be imported")
+            completion?(failedIdx)
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             if progress?.running == false { progress = nil }
         }

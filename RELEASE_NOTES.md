@@ -1,7 +1,5 @@
-- Comments never repeat on a post (no repeated text and no repeated usernames).
-- Tag comments come first: when a post's tags match a comment pack, most of its comments come from that pack and they rank at the top.
-- A much bigger list of general comments for any video ("this video fire 🔥", "i love this 😍", "must be nice 🙄", "i need me something like this 😮‍💨" and 100+ more).
-- "Continue watching" is now its own tab next to Home, Discover, Videos and Photos.
-- New option to hide tags in Vertical (Settings → Vertical → Show tags on videos, or the "…" menu in Vertical). Hidden tags stay on the post and still pick its comments.
-- 18+ mode moved from the Home header into Settings → Appearance (it still asks you to confirm).
-- 18+ tags added, ready for your own comments: backshots, blowjob, doggy, cowgirl, reverse cowgirl, missionary, riding, standing, spooning, 69, quickie, sloppy, facial, creampie, toys, roleplay. Fill them in Settings → Comment packs, or all at once with "Paste packs from text".
+- **Only Us in the Share sheet.** In Photos (or Files and other apps), select up to 30 photos and videos of any length, tap Share and choose Only Us. They're encrypted right away; open Only Us and tap Import to add them to your library. If Only Us isn't in the row of apps yet, scroll to the end and tap "More" to add it. Open Only Us once after installing this build before you share.
+- The photo picker and Browse files now take up to 30 items at a time.
+- Includes everything from build 14.
+
+Note for sideloading: this build contains a Share extension. Keep app extensions and app groups turned on in your sideloading tool so it installs with the app.

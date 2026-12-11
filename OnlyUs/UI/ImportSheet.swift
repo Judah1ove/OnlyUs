@@ -3,11 +3,15 @@ import SwiftUI
 /// Shown after picking media: choose how the picks become posts, then import.
 struct ImportSheet: View {
     let sources: [PickedSource]
+    var fromShare = false
+    var onCancel: (() -> Void)? = nil
+    var completion: ((Set<Int>) -> Void)? = nil
     @EnvironmentObject private var store: LibraryStore
     @EnvironmentObject private var importer: Importer
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accent) private var accent
     @State private var options = ImportOptions()
+    @State private var started = false
 
     var body: some View {
         let videos = sources.filter { $0.isVideo }.count
@@ -19,7 +23,8 @@ struct ImportSheet: View {
                         Image(systemName: "lock.shield").font(.title2).foregroundStyle(accent)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(summary(videos: videos, photos: photos)).font(.headline)
-                            Text("Copied into Only Us and encrypted. Your originals stay untouched.")
+                            Text(fromShare ? "Shared to Only Us. Finish importing to encrypt them into your library. Your originals stay untouched."
+                                           : "Copied into Only Us and encrypted. Your originals stay untouched.")
                                 .font(.caption).foregroundStyle(Theme.dim)
                         }
                     }
@@ -89,13 +94,14 @@ struct ImportSheet: View {
                 .listRowBackground(Color.white.opacity(0.06))
             }
             .scrollContentBackground(.hidden)
-            .navigationTitle("Import")
+            .navigationTitle(fromShare ? "Shared to Only Us" : "Import")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(fromShare ? "Later" : "Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Import") {
-                        importer.start(sources, options: options)
+                        started = true
+                        importer.start(sources, options: options, completion: completion)
                         dismiss()
                     }
                     .fontWeight(.bold)
@@ -103,6 +109,7 @@ struct ImportSheet: View {
                 }
             }
         }
+        .onDisappear { if !started { onCancel?() } }
     }
 
     private func summary(videos: Int, photos: Int) -> String {

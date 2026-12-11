@@ -314,6 +314,8 @@ struct PrivacyInfoView: View {
                              "Only Us has no accounts and never uses the internet. No analytics, tracking or AI.")
                         item("photo.on.rectangle", "Your originals are never touched",
                              "Importing copies only the items you pick. Deleting in Only Us removes only its own encrypted copies.")
+                        item("square.and.arrow.down", "Sharing from Photos",
+                             "When you share to Only Us, each item is encrypted straight away to a key only this app holds, then moved into your library the next time you open Only Us. Up to 30 items per share.")
                         item("play.rectangle", "Playback without decrypted files",
                              "Videos are decrypted in memory, piece by piece, as they play. No decrypted copy is saved.")
                         item("eye.slash", "Screen privacy",

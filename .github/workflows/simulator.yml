@@ -64,6 +64,9 @@ jobs:
           shot settings 6 09-settings
           shot add 6 10-add-sheet
           shot search 6 11-search
+          xcrun simctl launch --terminate-running-process "$UDID" com.onlyus.app -ouSeed "$MEDIA" -ouInboxTest YES > /dev/null
+          sleep 25
+          xcrun simctl io "$UDID" screenshot "screens/12-shared-inbox.png" > /dev/null 2>&1
           xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'process == "OnlyUs"' > screens/app-log.txt 2>&1 || true
           grep -E "\[OU\]|rror|ault" screens/app-log.txt | head -200 > screens/app-log-summary.txt || true
 

@@ -15,6 +15,14 @@ targets:
     platform: iOS
     sources:
       - path: OnlyUs
+      - path: Shared
+    dependencies:
+      - target: OnlyUsShare
+    entitlements:
+      path: OnlyUs/OnlyUs.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.onlyus.app
     info:
       path: OnlyUs/Info.plist
       properties:
@@ -42,6 +50,38 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: NO
         SWIFT_STRICT_CONCURRENCY: minimal
+        DEBUG_INFORMATION_FORMAT: dwarf
+  OnlyUsShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: OnlyUsShare
+      - path: Shared
+    entitlements:
+      path: OnlyUsShare/OnlyUsShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.onlyus.app
+    info:
+      path: OnlyUsShare/Info.plist
+      properties:
+        CFBundleDisplayName: Only Us
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 30
+              NSExtensionActivationSupportsMovieWithMaxCount: 30
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.onlyus.app.share
+        PRODUCT_NAME: OnlyUsShare
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        APPLICATION_EXTENSION_API_ONLY: YES
         DEBUG_INFORMATION_FORMAT: dwarf
   OnlyUsUITests:
     type: bundle.ui-testing

@@ -43,6 +43,27 @@ enum DebugHooks {
         }
         NSLog("[OU] library has \(store.posts.count) posts")
 
+        // Share-extension path without the share sheet: encrypt the seed files into the inbox
+        // with the app's public key, exactly like the extension does, then let the app pick them up.
+        if defaults.bool(forKey: "ouInboxTest"), let dir = defaults.string(forKey: "ouSeed"),
+           let key = InboxImport.privateKey() {
+            let urls = ((try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: dir), includingPropertiesForKeys: nil)) ?? [])
+                .sorted { $0.lastPathComponent < $1.lastPathComponent }
+            for (i, u) in urls.enumerated() {
+                let size = ((try? FileManager.default.attributesOfItem(atPath: u.path)[.size]) as? NSNumber)?.int64Value ?? 0
+                let isVideo = u.pathExtension.lowercased() == "mp4"
+                let meta = ShareInbox.Meta(name: u.lastPathComponent, type: isVideo ? "public.mpeg-4" : "public.jpeg",
+                                           isVideo: isVideo, size: size, order: i)
+                do {
+                    try ShareInbox.seal(file: u, meta: meta, recipient: key.publicKey)
+                } catch {
+                    NSLog("[OU] inbox seal failed: \(error)")
+                }
+            }
+            NSLog("[OU] inbox test sealed \(urls.count) files; container=\(String(describing: ShareInbox.container))")
+            NotificationCenter.default.post(name: Notification.Name("OUInboxChanged"), object: nil)
+        }
+
         guard let screen = defaults.string(forKey: "ouScreen") else { return }
         try? await Task.sleep(nanoseconds: 600_000_000)
         let video = store.posts.first { $0.hasVideo }
