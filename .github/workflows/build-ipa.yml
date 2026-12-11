@@ -15,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-ipa
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: macos-15

@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# Only the newest commit gets tested; older test runs are cancelled to free up Macs for builds.
+concurrency:
+  group: simulator
+  cancel-in-progress: true
+
 jobs:
   screens:
     runs-on: macos-15

@@ -1,4 +1,4 @@
 - **Interface size**: Settings → Appearance → Interface size, with five steps: XS, S, M, L, XL. It changes text, icons and buttons across the whole app, including Settings. **M is the new default** (one step smaller than before); L is the old size. Card size stays its own setting.
 - **Clear glass bottom bar**: same four buttons (Home, Vertical, +, Profile), now see-through so it doesn't get in the way of videos.
 - The top of Home shows just the OU logo (no "Only Us" text).
-- Includes everything from build 16.
+- Includes everything from build 16. (Build 18 never came out: GitHub had no Mac free and cancelled it.)
