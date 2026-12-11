@@ -322,7 +322,7 @@ struct PlayerControlsBar: View {
     private func controlButton(_ icon: String, size: CGFloat = 17, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon).font(.system(size: size, weight: .semibold)).foregroundStyle(.white)
-                .frame(width: 34, height: 30).contentShape(Rectangle())
+                .frame(width: 30, height: 30).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
