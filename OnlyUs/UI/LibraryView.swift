@@ -56,7 +56,7 @@ struct LibraryView: View {
                     Menu {
                         Picker("Sort", selection: $sort) { ForEach(SortMode.allCases) { Text($0.rawValue).tag($0) } }
                     } label: {
-                        Image(systemName: "arrow.up.arrow.down").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                        Image(systemName: "arrow.up.arrow.down").font(.system(size: UIScale.s(15), weight: .semibold)).foregroundStyle(.white)
                             .frame(width: 38, height: 38).glass(radius: 12)
                     }
                 }
@@ -126,7 +126,7 @@ struct LibraryView: View {
             HStack(spacing: 12) {
                 if selecting {
                     Image(systemName: isSel ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 22))
+                        .font(.system(size: UIScale.s(22)))
                         .foregroundStyle(isSel ? accent : Theme.dim)
                 }
                 ZStack(alignment: .bottomTrailing) {
@@ -189,7 +189,7 @@ struct LibraryView: View {
     private func bulkButton(_ icon: String, _ label: String, tint: Color = .white, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 18))
+                Image(systemName: icon).font(.system(size: UIScale.s(18)))
                 Text(label).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .foregroundStyle(tint)

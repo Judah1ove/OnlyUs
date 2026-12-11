@@ -143,7 +143,7 @@ struct ViewerView: View {
                                 .frame(width: 64, height: 64)
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             if m.isVideo {
-                                Image(systemName: "play.fill").font(.system(size: 10)).foregroundStyle(.white).padding(5)
+                                Image(systemName: "play.fill").font(.system(size: UIScale.s(10))).foregroundStyle(.white).padding(5)
                             }
                         }
                         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -319,7 +319,7 @@ struct PlayerControlsBar: View {
 
     private func controlButton(_ icon: String, size: CGFloat = 17, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: size, weight: .semibold)).foregroundStyle(.white)
+            Image(systemName: icon).font(.system(size: UIScale.s(size), weight: .semibold)).foregroundStyle(.white)
                 .frame(width: 30, height: 30).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -415,7 +415,7 @@ struct FakeAvatar: View {
         Circle()
             .fill(LinearGradient(colors: [Self.colors[colorIndex % 6], Self.colors[(colorIndex + 2) % 6].opacity(0.7)],
                                  startPoint: .topLeading, endPoint: .bottomTrailing))
-            .overlay(Text(String(name.prefix(1)).uppercased()).font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(.white))
+            .overlay(Text(String(name.prefix(1)).uppercased()).font(.system(size: UIScale.s(size * 0.42), weight: .bold)).foregroundStyle(.white))
             .frame(width: size, height: size)
     }
 }
@@ -452,7 +452,7 @@ struct CommentsSheet: View {
                 HStack {
                     Spacer()
                     Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                        Image(systemName: "xmark").font(.system(size: UIScale.s(15), weight: .bold)).foregroundStyle(.white)
                             .frame(width: 34, height: 34).background(Color.white.opacity(0.1), in: Circle())
                     }
                     .buttonStyle(.plain)
@@ -546,7 +546,7 @@ struct CommentsSheet: View {
                     Button("Cancel") { editing = nil; editingFake = nil; text = "" }.foregroundStyle(Theme.dim)
                 }
                 Button(action: send) {
-                    Image(systemName: "arrow.up.circle.fill").font(.system(size: 30)).foregroundStyle(accent)
+                    Image(systemName: "arrow.up.circle.fill").font(.system(size: UIScale.s(30))).foregroundStyle(accent)
                 }
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
@@ -584,7 +584,7 @@ struct CommentsSheet: View {
             Spacer(minLength: 8)
             if let likes {
                 VStack(spacing: 2) {
-                    Image(systemName: "heart").font(.system(size: 14))
+                    Image(systemName: "heart").font(.system(size: UIScale.s(14)))
                     Text(Format.count(likes)).font(.caption2)
                 }
                 .foregroundStyle(Theme.dim)

@@ -73,6 +73,16 @@ struct SettingsView: View {
 
     private var appearance: some View {
         Section("Appearance") {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Interface size")
+                Picker("Interface size", selection: bind(\.uiScale)) {
+                    ForEach(UIScale.levels, id: \.self) { Text(UIScale.labels[$0] ?? "").tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text("Text, icons and buttons everywhere. M is the default; L is the original size.")
+                    .font(.caption).foregroundStyle(Theme.dim)
+            }
+            .padding(.vertical, 4)
             Picker("Background", selection: bind(\.theme)) {
                 Text("Pure black").tag(ThemeMode.black)
                 Text("Dark").tag(ThemeMode.dark)
@@ -331,7 +341,7 @@ struct PrivacyInfoView: View {
 
     private func item(_ icon: String, _ title: String, _ body: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Theme.pink).frame(width: 26)
+            Image(systemName: icon).font(.system(size: UIScale.s(18))).foregroundStyle(Theme.pink).frame(width: 26)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.headline).foregroundStyle(.white)
                 Text(body).font(.subheadline).foregroundStyle(.white.opacity(0.75))

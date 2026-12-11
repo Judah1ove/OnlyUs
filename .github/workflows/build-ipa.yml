@@ -3,6 +3,13 @@ name: Build IPA
 on:
   push:
     branches: [main]
+    # Test-only changes don't make a new release.
+    paths-ignore:
+      - "ci/**"
+      - "OnlyUsUITests/**"
+      - ".github/workflows/simulator.yml"
+      - "CHANGELOG.md"
+      - "README.md"
   workflow_dispatch: {}
 
 permissions:

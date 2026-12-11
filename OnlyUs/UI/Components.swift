@@ -60,7 +60,7 @@ struct PostBadges: View {
 
     private func badge(_ t: String, _ icon: String?, _ c: Color) -> some View {
         HStack(spacing: 4) {
-            if let icon { Image(systemName: icon).font(.system(size: 10, weight: .bold)) }
+            if let icon { Image(systemName: icon).font(.system(size: UIScale.s(10), weight: .bold)) }
             Text(t).font(.caption2.weight(.heavy))
         }
         .foregroundStyle(.white)
@@ -361,7 +361,7 @@ struct LabelTokenField: View {
                     ForEach(names, id: \.self) { n in
                         HStack(spacing: 4) {
                             Text(n)
-                            Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
+                            Image(systemName: "xmark").font(.system(size: UIScale.s(9), weight: .bold))
                         }
                         .font(.subheadline.weight(.medium))
                         .padding(.horizontal, 10).padding(.vertical, 6)
@@ -470,7 +470,7 @@ struct NavRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: icon).font(.system(size: 17)).frame(width: 26)
+                Image(systemName: icon).font(.system(size: UIScale.s(17))).frame(width: 26)
                 Text(title).font(.body.weight(.medium))
                 Spacer()
                 if let detail { Text(detail).font(.subheadline).foregroundStyle(Theme.dim) }

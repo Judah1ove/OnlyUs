@@ -99,7 +99,7 @@ struct VerticalFeedView: View {
     private var backButton: some View {
         Button { dismiss() } label: {
             Image(systemName: style == .reddit ? "xmark" : "chevron.left")
-                .font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                .font(.system(size: UIScale.s(17), weight: .semibold)).foregroundStyle(.white)
                 .frame(width: 38, height: 38)
                 .background(.ultraThinMaterial, in: Circle())
         }
@@ -114,7 +114,7 @@ struct VerticalFeedView: View {
                 let community = store.post(entry.postId).flatMap { store.categories(of: $0).first?.name } ?? "OnlyUs"
                 HStack(spacing: 6) {
                     OUMonogram(height: 12)
-                    Text("r/\(community.replacingOccurrences(of: " ", with: ""))").font(.system(size: 16, weight: .bold))
+                    Text("r/\(community.replacingOccurrences(of: " ", with: ""))").font(.system(size: UIScale.s(16), weight: .bold))
                 }
                 .foregroundStyle(.white)
             } else if isRoot {
@@ -123,14 +123,14 @@ struct VerticalFeedView: View {
                     feedTab("Latest", .latest)
                 }
             } else if let title {
-                Text(title).font(.system(size: 16, weight: .bold)).foregroundStyle(.white).lineLimit(1)
+                Text(title).font(.system(size: UIScale.s(16), weight: .bold)).foregroundStyle(.white).lineLimit(1)
                     .padding(.horizontal, 60)
             }
             HStack {
                 if !isRoot { backButton }
                 Spacer()
                 Button { optionsFor = entry } label: {
-                    Image(systemName: "ellipsis").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
+                    Image(systemName: "ellipsis").font(.system(size: UIScale.s(16), weight: .bold)).foregroundStyle(.white)
                         .frame(width: 38, height: 38)
                         .background(.ultraThinMaterial, in: Circle())
                 }
@@ -145,7 +145,7 @@ struct VerticalFeedView: View {
         let on = store.settings.feedOrder == order
         return Button { setOrder(order) } label: {
             VStack(spacing: 4) {
-                Text(label).font(.system(size: 15, weight: on ? .bold : .semibold))
+                Text(label).font(.system(size: UIScale.s(15), weight: on ? .bold : .semibold))
                     .foregroundStyle(on ? .white : .white.opacity(0.6))
                 Capsule().fill(on ? Color.white : .clear).frame(width: 22, height: 2.5)
             }
@@ -285,12 +285,12 @@ private struct FeedPage<Header: View>: View {
             } else if isCurrent && player.isBuffering {
                 ProgressView().tint(.white).allowsHitTesting(false)
             } else if active && !player.isPlaying && style != .x {
-                Image(systemName: "play.fill").font(.system(size: 50)).foregroundStyle(.white.opacity(0.75))
+                Image(systemName: "play.fill").font(.system(size: UIScale.s(50))).foregroundStyle(.white.opacity(0.75))
                     .shadow(color: .black.opacity(0.4), radius: 8)
                     .allowsHitTesting(false)
             }
             if heart {
-                Image(systemName: "heart.fill").font(.system(size: 96)).foregroundStyle(accent)
+                Image(systemName: "heart.fill").font(.system(size: UIScale.s(96))).foregroundStyle(accent)
                     .shadow(color: .black.opacity(0.3), radius: 10)
                     .transition(.scale.combined(with: .opacity))
                     .allowsHitTesting(false)
@@ -309,8 +309,8 @@ private struct FeedPage<Header: View>: View {
                 HStack(spacing: 10) {
                     ProfileAvatar(size: 38)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(s.displayName.isEmpty ? "Only Us" : s.displayName).font(.system(size: 15, weight: .bold))
-                        Text(s.atHandle).font(.system(size: 13)).foregroundStyle(.white.opacity(0.7))
+                        Text(s.displayName.isEmpty ? "Only Us" : s.displayName).font(.system(size: UIScale.s(15), weight: .bold))
+                        Text(s.atHandle).font(.system(size: UIScale.s(13))).foregroundStyle(.white.opacity(0.7))
                     }
                 }
                 captionText(post, size: 15).lineLimit(3)
@@ -329,10 +329,10 @@ private struct FeedPage<Header: View>: View {
                     controlIcon("gobackward.10") { player.seek(by: -10) }
                     controlIcon("goforward.10") { player.seek(by: 10) }
                     Text("-" + Format.duration(Int64(max(0, duration - (active ? player.position : 0)) * 1000)))
-                        .font(.system(size: 14).monospacedDigit()).foregroundStyle(.white.opacity(0.8))
+                        .font(.system(size: UIScale.s(14)).monospacedDigit()).foregroundStyle(.white.opacity(0.8))
                     Spacer()
                     Button { cycleSpeed() } label: {
-                        Text(speedLabel).font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                        Text(speedLabel).font(.system(size: UIScale.s(15), weight: .bold)).foregroundStyle(.white)
                     }
                     .buttonStyle(.plain)
                     controlIcon(player.muted ? "speaker.slash" : "speaker.wave.2") { player.setMuted(!player.muted) }
@@ -347,8 +347,8 @@ private struct FeedPage<Header: View>: View {
 
     private func pill(_ icon: String, _ label: String?, tint: Color = .white, action: (() -> Void)?) -> some View {
         let content = HStack(spacing: 5) {
-            Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint)
-            if let label, !label.isEmpty { Text(label).font(.system(size: 14, weight: .semibold)) }
+            Image(systemName: icon).font(.system(size: UIScale.s(15), weight: .semibold)).foregroundStyle(tint)
+            if let label, !label.isEmpty { Text(label).font(.system(size: UIScale.s(14), weight: .semibold)) }
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 12).frame(height: 34)
@@ -364,7 +364,7 @@ private struct FeedPage<Header: View>: View {
 
     private func controlIcon(_ icon: String, size: CGFloat = 17, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: size, weight: .semibold)).foregroundStyle(.white)
+            Image(systemName: icon).font(.system(size: UIScale.s(size), weight: .semibold)).foregroundStyle(.white)
                 .frame(width: 28, height: 32).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -379,11 +379,11 @@ private struct FeedPage<Header: View>: View {
             Spacer()
             HStack(alignment: .bottom, spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(s.displayName.isEmpty ? s.atHandle : s.displayName).font(.system(size: 14, weight: .bold))
+                    Text(s.displayName.isEmpty ? s.atHandle : s.displayName).font(.system(size: UIScale.s(14), weight: .bold))
                     captionText(post, size: 13).lineLimit(3)
                     HStack(spacing: 5) {
-                        Image(systemName: "music.note").font(.system(size: 10, weight: .bold))
-                        Text("Original audio · \(s.atHandle)").font(.system(size: 12)).lineLimit(1)
+                        Image(systemName: "music.note").font(.system(size: UIScale.s(10), weight: .bold))
+                        Text("Original audio · \(s.atHandle)").font(.system(size: UIScale.s(12))).lineLimit(1)
                     }
                     .opacity(0.9)
                 }
@@ -412,9 +412,9 @@ private struct FeedPage<Header: View>: View {
     private func ttButton(_ icon: String, _ label: String?, tint: Color = .white, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 2) {
-                Image(systemName: icon).font(.system(size: 24, weight: .semibold)).foregroundStyle(tint)
+                Image(systemName: icon).font(.system(size: UIScale.s(24), weight: .semibold)).foregroundStyle(tint)
                     .frame(width: 40, height: 32)
-                if let label { Text(label).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white) }
+                if let label { Text(label).font(.system(size: UIScale.s(11), weight: .semibold)).foregroundStyle(.white) }
             }
             .contentShape(Rectangle())
         }
@@ -431,8 +431,8 @@ private struct FeedPage<Header: View>: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     ProfileAvatar(size: 26)
-                    Text("u/\(s.atHandle.dropFirst())").font(.system(size: 14, weight: .semibold))
-                    Text("· \(Format.relative(post.createdAt))").font(.system(size: 13)).foregroundStyle(.white.opacity(0.7))
+                    Text("u/\(s.atHandle.dropFirst())").font(.system(size: UIScale.s(14), weight: .semibold))
+                    Text("· \(Format.relative(post.createdAt))").font(.system(size: UIScale.s(13))).foregroundStyle(.white.opacity(0.7))
                 }
                 if !post.title.isEmpty || (s.verticalShowTags && !store.tags(of: post).isEmpty) {
                     captionText(post, size: 16).lineLimit(3)
@@ -441,7 +441,7 @@ private struct FeedPage<Header: View>: View {
                     controlIcon(player.isPlaying && active ? "pause.fill" : "play.fill", size: 20) { player.toggle() }
                     ScrubBar(item: entry.item, active: active, knob: true)
                     Text(Format.duration(Int64(max(0, duration - (active ? player.position : 0)) * 1000)))
-                        .font(.system(size: 14).monospacedDigit())
+                        .font(.system(size: UIScale.s(14)).monospacedDigit())
                     controlIcon(player.muted ? "speaker.slash.fill" : "speaker.wave.2.fill") { player.setMuted(!player.muted) }
                 }
             }
@@ -456,14 +456,14 @@ private struct FeedPage<Header: View>: View {
         HStack(spacing: 10) {
             HStack(spacing: 0) {
                 Button { if !post.liked { store.toggleLike(post.id) } } label: {
-                    Image(systemName: post.liked ? "arrow.up.circle.fill" : "arrow.up").font(.system(size: 17, weight: .semibold))
+                    Image(systemName: post.liked ? "arrow.up.circle.fill" : "arrow.up").font(.system(size: UIScale.s(17), weight: .semibold))
                         .foregroundStyle(post.liked ? accent : .white).frame(width: 36, height: 36)
                 }
                 .buttonStyle(.plain)
-                Text(Format.count(Engagement.upvotes(post))).font(.system(size: 14, weight: .semibold))
+                Text(Format.count(Engagement.upvotes(post))).font(.system(size: UIScale.s(14), weight: .semibold))
                 Rectangle().fill(.white.opacity(0.2)).frame(width: 1, height: 18).padding(.horizontal, 8)
                 Button { if post.liked { store.toggleLike(post.id) } } label: {
-                    Image(systemName: "arrow.down").font(.system(size: 17, weight: .semibold)).frame(width: 36, height: 36)
+                    Image(systemName: "arrow.down").font(.system(size: UIScale.s(17), weight: .semibold)).frame(width: 36, height: 36)
                 }
                 .buttonStyle(.plain)
             }
@@ -471,8 +471,8 @@ private struct FeedPage<Header: View>: View {
             .overlay(Capsule().strokeBorder(.white.opacity(0.25), lineWidth: 1))
             Button { nav.showComments(post.id) } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "bubble.left").font(.system(size: 16, weight: .semibold))
-                    Text(Format.count(store.shownComments(post))).font(.system(size: 14, weight: .semibold))
+                    Image(systemName: "bubble.left").font(.system(size: UIScale.s(16), weight: .semibold))
+                    Text(Format.count(store.shownComments(post))).font(.system(size: UIScale.s(14), weight: .semibold))
                 }
                 .padding(.horizontal, 14).frame(height: 36)
                 .overlay(Capsule().strokeBorder(.white.opacity(0.25), lineWidth: 1))
@@ -480,7 +480,7 @@ private struct FeedPage<Header: View>: View {
             .buttonStyle(.plain)
             Spacer()
             Button { store.toggleSaved(post.id) } label: {
-                Image(systemName: store.isSaved(post.id) ? "bookmark.fill" : "bookmark").font(.system(size: 16, weight: .semibold))
+                Image(systemName: store.isSaved(post.id) ? "bookmark.fill" : "bookmark").font(.system(size: UIScale.s(16), weight: .semibold))
                     .frame(width: 40, height: 36)
                     .overlay(Capsule().strokeBorder(.white.opacity(0.25), lineWidth: 1))
             }
@@ -507,9 +507,9 @@ private struct FeedPage<Header: View>: View {
     private func captionText(_ post: Post, size: CGFloat) -> Text {
         let s = store.settings
         let tags = s.verticalShowTags ? store.tags(of: post).map { "#\($0.name)" }.joined(separator: " ") : ""
-        var t = Text(s.showTitles ? post.title : "").font(.system(size: size))
+        var t = Text(s.showTitles ? post.title : "").font(.system(size: UIScale.s(size)))
         if !tags.isEmpty {
-            t = t + Text((s.showTitles && !post.title.isEmpty ? " " : "") + tags).font(.system(size: size, weight: .semibold)).foregroundColor(accent)
+            t = t + Text((s.showTitles && !post.title.isEmpty ? " " : "") + tags).font(.system(size: UIScale.s(size), weight: .semibold)).foregroundColor(accent)
         }
         return t
     }
@@ -560,7 +560,7 @@ private struct ScrubBar: View {
         .overlay(alignment: .top) {
             if dragging {
                 Text("\(Format.duration(Int64(position * 1000))) / \(Format.duration(Int64(duration * 1000)))")
-                    .font(.system(size: 20, weight: .bold).monospacedDigit())
+                    .font(.system(size: UIScale.s(20), weight: .bold).monospacedDigit())
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.6), radius: 4)
                     .fixedSize()
@@ -638,7 +638,7 @@ private struct FeedOptionsSheet: View {
     private func option(_ icon: String, _ label: String, on: Bool = false, tint: Color = .white, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 6) {
-                Image(systemName: icon).font(.system(size: 20))
+                Image(systemName: icon).font(.system(size: UIScale.s(20)))
                 Text(label).font(.caption.weight(.semibold))
             }
             .foregroundStyle(tint)

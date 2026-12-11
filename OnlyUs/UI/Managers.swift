@@ -25,7 +25,7 @@ struct CollectionView: View {
                             Button { newName = c?.name ?? ""; showRename = true } label: { Label("Rename", systemImage: "pencil") }
                             Button(role: .destructive) { confirmDelete = true } label: { Label("Delete collection", systemImage: "trash") }
                         } label: {
-                            Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                            Image(systemName: "ellipsis").font(.system(size: UIScale.s(17), weight: .semibold)).foregroundStyle(.white)
                                 .frame(width: 40, height: 40).glass(radius: 20)
                         }
                     }
@@ -378,7 +378,7 @@ struct CommentPacksView: View {
                     Button {
                         editing = CommentPack(id: UUID().uuidString, tag: "", comments: [])
                     } label: {
-                        Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                        Image(systemName: "plus").font(.system(size: UIScale.s(17), weight: .semibold)).foregroundStyle(.white)
                             .frame(width: 40, height: 40).glass(radius: 20)
                     }
                     .buttonStyle(.plain)

@@ -110,6 +110,7 @@ struct RootView: View {
     private var accent: Color { Theme.accent(store.settings.accentHex) }
 
     var body: some View {
+        let _ = (UIScale.level = store.settings.uiScale)
         ZStack {
             (store.settings.theme == .black ? Color.black : Color(white: 0.04)).ignoresSafeArea()
 
@@ -117,6 +118,7 @@ struct RootView: View {
                 LockView(model: lock)
             } else {
                 tabs
+                    .id(store.settings.uiScale)   // rebuild with the new size; the open screens stay open
                 VStack {
                     Spacer()
                     if nav.atRoot && !nav.immersive {
@@ -205,6 +207,7 @@ struct RootView: View {
                 .glassSheetBackground()
         }
         // Applied last so sheets and covers above get them too.
+        .dynamicTypeSize(UIScale.typeSize(store.settings.uiScale))
         .environment(\.accent, accent)
         .tint(accent)
         .environmentObject(nav)
@@ -297,11 +300,11 @@ struct GlassNavBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            slot(.home, "Home") { Image(systemName: nav.tab == .home ? "house.fill" : "house").font(.system(size: 22, weight: .medium)) }
+            slot(.home, "Home") { Image(systemName: nav.tab == .home ? "house.fill" : "house").font(.system(size: UIScale.s(22), weight: .medium)) }
             slot(.vertical, "Vertical") { VerticalModeIcon(size: 28) }
             Button { nav.showAdd = true } label: {
-                Image(systemName: "plus.circle").font(.system(size: 26, weight: .regular))
-                    .frame(maxWidth: .infinity, minHeight: 50).contentShape(Rectangle())
+                Image(systemName: "plus.circle").font(.system(size: UIScale.s(26), weight: .regular))
+                    .frame(maxWidth: .infinity, minHeight: UIScale.s(50)).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .foregroundStyle(.white.opacity(0.75))
@@ -310,19 +313,21 @@ struct GlassNavBar: View {
             slot(.profile, "Profile") {
                 let v = store.settings.avatarVersion
                 if v > 0 {
-                    VaultImage(key: "avatar:\(v)").frame(width: 32, height: 32).clipShape(Circle())
+                    VaultImage(key: "avatar:\(v)").frame(width: UIScale.s(32), height: UIScale.s(32)).clipShape(Circle())
                 } else {
-                    Image(systemName: nav.tab == .profile ? "person.fill" : "person").font(.system(size: 22, weight: .medium))
+                    Image(systemName: nav.tab == .profile ? "person.fill" : "person").font(.system(size: UIScale.s(22), weight: .medium))
                 }
             }
         }
         .padding(.horizontal, 8)
-        .frame(height: 66)
+        .frame(height: UIScale.s(66))
+        // Clear glass: a light blur that lets the video show through.
         .background(
-            Capsule().fill(.ultraThinMaterial)
-                .overlay(Capsule().fill(Color.black.opacity(0.35)))
-                .overlay(Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.03)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75))
+            Capsule().fill(.ultraThinMaterial).opacity(0.55)
+                .overlay(Capsule().fill(Color.white.opacity(0.04)))
+                .overlay(Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75))
         )
+        .shadow(color: .black.opacity(0.25), radius: 3, x: 0, y: 1)
         .padding(.horizontal, 18)
         .padding(.bottom, 6)
     }
@@ -331,12 +336,12 @@ struct GlassNavBar: View {
         Button { withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { nav.select(tab) } } label: {
             icon()
                 .foregroundStyle(nav.tab == tab ? .white : .white.opacity(0.7))
-                .frame(maxWidth: .infinity, minHeight: 50)
+                .frame(maxWidth: .infinity, minHeight: UIScale.s(50))
                 .background {
                     if nav.tab == tab {
                         Capsule()
-                            .fill(LinearGradient(colors: [accent.opacity(0.42), Theme.plum.opacity(0.6)], startPoint: .leading, endPoint: .trailing))
-                            .overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 0.75))
+                            .fill(LinearGradient(colors: [accent.opacity(0.32), Theme.plum.opacity(0.35)], startPoint: .leading, endPoint: .trailing))
+                            .overlay(Capsule().strokeBorder(.white.opacity(0.16), lineWidth: 0.75))
                             .padding(.horizontal, 4)
                             .matchedGeometryEffect(id: "navPill", in: ns)
                     }
@@ -376,7 +381,7 @@ struct AddMediaSheet: View {
     private func row(_ icon: String, _ title: String, _ sub: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: icon).font(.system(size: 18)).frame(width: 44, height: 44)
+                Image(systemName: icon).font(.system(size: UIScale.s(18))).frame(width: 44, height: 44)
                     .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.headline)

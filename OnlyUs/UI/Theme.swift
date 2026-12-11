@@ -1,6 +1,28 @@
 import SwiftUI
 
 /// Only Us design tokens and the shared glass components.
+/// Whole-interface size (Settings → Appearance → Interface size). Five steps: three smaller
+/// than the original look, the original, and one larger. Fonts, icons and controls follow it;
+/// media cards keep their own Card size setting.
+enum UIScale {
+    static var level = -1
+    static let levels = [-3, -2, -1, 0, 1]
+    static let factors: [Int: CGFloat] = [-3: 0.80, -2: 0.87, -1: 0.93, 0: 1.0, 1: 1.08]
+    static let labels: [Int: String] = [-3: "XS", -2: "S", -1: "M", 0: "L", 1: "XL"]
+    static var factor: CGFloat { factors[level] ?? 1 }
+    static func s(_ v: CGFloat) -> CGFloat { v * factor }
+
+    static func typeSize(_ level: Int) -> DynamicTypeSize {
+        switch level {
+        case ...(-3): return .xSmall
+        case -2: return .small
+        case -1: return .medium
+        case 0: return .large
+        default: return .xLarge
+        }
+    }
+}
+
 enum Theme {
     static let pink = Color(red: 1, green: 0.18, blue: 0.533)
     static let plum = Color(red: 0.35, green: 0.086, blue: 0.22)
@@ -97,16 +119,15 @@ struct OUMonogram: View {
             uPath.addLine(to: CGPoint(x: 50 * u, y: 4 * u))
             ctx.stroke(uPath, with: .color(.white), style: StrokeStyle(lineWidth: stroke, lineCap: .round))
         }
-        .frame(width: height * 1.9, height: height)
+        .frame(width: UIScale.s(height) * 1.9, height: UIScale.s(height))
     }
 }
 
 struct Wordmark: View {
     var body: some View {
-        HStack(spacing: 10) {
-            OUMonogram(height: 22)
-            Text("Only Us").font(.system(size: 22, weight: .black)).foregroundStyle(.white)
-        }
+        // Logo only; the name is in the app icon.
+        OUMonogram(height: 24)
+            .accessibilityLabel("Only Us")
     }
 }
 
@@ -127,7 +148,7 @@ struct CategorySelector: View {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { selection = i }
                     } label: {
                         Text(label)
-                            .font(.system(size: 17, weight: selection == i ? .bold : .medium))
+                            .font(.system(size: UIScale.s(17), weight: selection == i ? .bold : .medium))
                             .foregroundStyle(selection == i ? .white : .white.opacity(0.8))
                             .padding(.horizontal, 18).padding(.vertical, 9)
                             .background {
@@ -185,7 +206,7 @@ struct EngagementButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 21, weight: .regular))
+                    .font(.system(size: UIScale.s(21), weight: .regular))
                     .foregroundStyle(tint)
                     .scaleEffect(active ? 1.08 : 1)
                     .animation(.spring(response: 0.3, dampingFraction: 0.45), value: active)
@@ -209,9 +230,9 @@ struct GlassIconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: size * 0.44, weight: .medium))
+                .font(.system(size: UIScale.s(size * 0.44), weight: .medium))
                 .foregroundStyle(.white)
-                .frame(width: size, height: size)
+                .frame(width: UIScale.s(size), height: UIScale.s(size))
                 .background {
                     if clear { Circle().strokeBorder(.white.opacity(0.12), lineWidth: 0.75) }
                     else { Circle().fill(.ultraThinMaterial).overlay(Circle().strokeBorder(.white.opacity(0.14), lineWidth: 0.75)) }
@@ -228,7 +249,7 @@ struct MediaPill: View {
     var systemImage: String?
     var body: some View {
         HStack(spacing: 4) {
-            if let systemImage { Image(systemName: systemImage).font(.system(size: 11, weight: .bold)) }
+            if let systemImage { Image(systemName: systemImage).font(.system(size: UIScale.s(11), weight: .bold)) }
             Text(text).font(.caption.weight(.semibold)).monospacedDigit()
         }
         .foregroundStyle(.white)
@@ -254,7 +275,7 @@ struct ProfileAvatar: View {
                 OUMonogram(height: size * 0.3)
             }
         }
-        .frame(width: size - 6, height: size - 6)
+        .frame(width: UIScale.s(size) - 6, height: UIScale.s(size) - 6)
         .padding(3)
         .overlay(Circle().strokeBorder(LinearGradient(colors: [accent, accent.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5))
     }
@@ -265,12 +286,12 @@ struct VerticalModeIcon: View {
     var size: CGFloat = 26
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: size * 0.16, style: .continuous)
-                .stroke(lineWidth: size * 0.075)
-                .frame(width: size * 0.52, height: size * 0.86)
-            Image(systemName: "play.fill").font(.system(size: size * 0.24))
+            RoundedRectangle(cornerRadius: UIScale.s(size) * 0.16, style: .continuous)
+                .stroke(lineWidth: UIScale.s(size) * 0.075)
+                .frame(width: UIScale.s(size) * 0.52, height: UIScale.s(size) * 0.86)
+            Image(systemName: "play.fill").font(.system(size: UIScale.s(size * 0.24)))
         }
-        .frame(width: size, height: size)
+        .frame(width: UIScale.s(size), height: UIScale.s(size))
     }
 }
 

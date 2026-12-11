@@ -155,6 +155,7 @@ struct AppSettings: Codable, Equatable {
     var commentStyle: CommentStyle = .slang
     var explicitMode = false
     var verticalShowTags = true
+    var uiScale = -1
     // Playback
     var autoplay = true
     var startMuted = false
@@ -205,6 +206,7 @@ struct AppSettings: Codable, Equatable {
         commentStyle = v(.commentStyle, d.commentStyle)
         explicitMode = v(.explicitMode, d.explicitMode)
         verticalShowTags = v(.verticalShowTags, d.verticalShowTags)
+        uiScale = v(.uiScale, d.uiScale)
         autoplay = v(.autoplay, d.autoplay)
         startMuted = v(.startMuted, d.startMuted)
         playbackSpeed = v(.playbackSpeed, d.playbackSpeed)

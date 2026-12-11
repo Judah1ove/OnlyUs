@@ -146,7 +146,7 @@ struct PinPad: View {
             HStack(spacing: 26) {
                 if let onBiometrics {
                     Button(action: onBiometrics) {
-                        Image(systemName: biometricsIcon).font(.system(size: 26)).foregroundStyle(.white).frame(width: 76, height: 76)
+                        Image(systemName: biometricsIcon).font(.system(size: UIScale.s(26))).foregroundStyle(.white).frame(width: 76, height: 76)
                     }
                     .buttonStyle(.plain)
                 } else {
@@ -156,7 +156,7 @@ struct PinPad: View {
                 Button {
                     if !pin.isEmpty { pin.removeLast() }
                 } label: {
-                    Image(systemName: "delete.left").font(.system(size: 22)).foregroundStyle(.white).frame(width: 76, height: 76)
+                    Image(systemName: "delete.left").font(.system(size: UIScale.s(22))).foregroundStyle(.white).frame(width: 76, height: 76)
                 }
                 .buttonStyle(.plain)
             }
@@ -167,7 +167,7 @@ struct PinPad: View {
         Button {
             if pin.count < maxLength { pin.append(d) }
         } label: {
-            Text(d).font(.system(size: 30, weight: .medium)).foregroundStyle(.white)
+            Text(d).font(.system(size: UIScale.s(30), weight: .medium)).foregroundStyle(.white)
                 .frame(width: 76, height: 76)
                 .background(Circle().fill(.ultraThinMaterial).overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 0.75)))
         }
