@@ -1,0 +1,200 @@
+2026-12-11 03:39:37.645 Df OnlyUs[5606:577e] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-11 03:39:37.706 Df OnlyUs[5606:576c] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-11 03:39:37.707 Df OnlyUs[5606:576c] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:39:37.707 Df OnlyUs[5606:576c] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:39:37.707 Df OnlyUs[5606:576c] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:39:37.819 Df OnlyUs[5606:576c] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-11 03:39:37.860 Df OnlyUs[5606:576c] [com.apple.BacklightServices:scenes] 0x600000c03db0 setDelegate:<0x600000c0a9d0 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:com.onlyus.app-default
+2026-12-11 03:39:37.864 Df OnlyUs[5606:576c] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-11 03:39:37.864 Df OnlyUs[5606:576c] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x10480eb70; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:39:37.864 Df OnlyUs[5606:576c] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x10480eb70; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:39:37.865 Df OnlyUs[5606:576c] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-11 03:39:38.047 Df OnlyUs[5606:576c] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x104a0c430; contextId: 0xD4385F12; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:39:38.059 Df OnlyUs[5606:5782] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x6000026056e0; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default; status: ancestor> was:target
+2026-12-11 03:39:38.072 Df OnlyUs[5606:576c] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:39:38.475 E  OnlyUs[5606:576c] (libCoreFSCache.dylib) Errors found! Invalidating cache...
+2026-12-11 03:39:39.185 E  OnlyUs[5606:576c] (libCoreFSCache.dylib) Errors found! Invalidating cache...
+2026-12-11 03:39:39.233 F  OnlyUs[5606:576c] [com.apple.renderbox:error] building pipeline path_exterior-jba6la8feba4 took 0.759609 seconds
+2026-12-11 03:39:39.380 Df OnlyUs[5606:576c] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [24AFD84C-7CC0-4F73-B8C6-F3921FA60C6D] (reporting strategy default)>
+2026-12-11 03:39:39.380 Df OnlyUs[5606:576c] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [9A0B5EED-8731-4BB7-8308-F83EFCA32BC8] (reporting strategy default)>
+2026-12-11 03:39:39.380 Df OnlyUs[5606:576c] [com.apple.network:activity] Set activity <nw_activity 50:1 [24AFD84C-7CC0-4F73-B8C6-F3921FA60C6D] (reporting strategy default)> as the global parent
+2026-12-11 03:39:39.385 Df OnlyUs[5606:576c] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:39:39.399 Df OnlyUs[5606:576c] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x10480eb70; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:39:39.404 Df OnlyUs[5606:576c] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: /Users/runner/Library/Developer/CoreSimulator/Devices/8545FCD7-2F29-4766-837F-78BDBA5135A3/data/Containers/Data/Application/076E2029-8073-4E57-AB40-559E00DB161D/Library/Application Support/Vault
+2026-12-11 03:39:39.865 Df OnlyUs[5606:576c] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:39:40.765 Df OnlyUs[5606:576c] (Foundation) [OU] seeding from /Users/runner/work/OnlyUs/OnlyUs/ci/media
+2026-12-11 03:39:40.971 Df OnlyUs[5606:576c] [com.apple.network:activity] <nw_activity 50:1 [24AFD84C-7CC0-4F73-B8C6-F3921FA60C6D] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 4522ms
+2026-12-11 03:39:40.971 Df OnlyUs[5606:576c] [com.apple.network:activity] <nw_activity 50:2 [9A0B5EED-8731-4BB7-8308-F83EFCA32BC8] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 4522ms
+2026-12-11 03:39:40.971 Df OnlyUs[5606:576c] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [24AFD84C-7CC0-4F73-B8C6-F3921FA60C6D] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-11 03:39:41.364 Df OnlyUs[5606:577e] [com.apple.coremedia:] <<<< VMC >>>> vmc2BuildDecompressionSession: [0x105107600:(null)] decompression session 0x60000350f860 (error 0)
+2026-12-11 03:39:41.497 Df OnlyUs[5606:577f] [com.apple.coremedia:] <<<< VMC >>>> vmc2BuildDecompressionSession: [0x107187200:(null)] decompression session 0x600003509fa0 (error 0)
+2026-12-11 03:39:41.725 Df OnlyUs[5606:576c] (Foundation) [OU] import finished: Optional(OnlyUs.Importer.Progress(running: false, done: 2, total: 2, failed: 0))
+2026-12-11 03:39:42.328 Df OnlyUs[5606:576c] (Foundation) [OU] import finished: Optional(OnlyUs.Importer.Progress(running: false, done: 3, total: 3, failed: 0))
+2026-12-11 03:39:42.330 Df OnlyUs[5606:576c] (Foundation) [OU] seeded 3 posts: ["Weekend set items=3 dur=0", "Night drive 1 items=1 dur=12000", "Night drive 2 items=1 dur=8000"]
+2026-12-11 03:39:42.331 Df OnlyUs[5606:576c] (Foundation) [OU] library has 3 posts
+2026-12-11 03:39:42.964 Df OnlyUs[5606:576c] (Foundation) [OU] opened screen home
+2026-12-11 03:40:43.312 Df OnlyUs[8094:6f84] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-11 03:40:43.398 Df OnlyUs[8094:6f6b] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-11 03:40:43.399 Df OnlyUs[8094:6f6b] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:40:43.399 Df OnlyUs[8094:6f6b] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:40:43.399 Df OnlyUs[8094:6f6b] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:40:43.581 Df OnlyUs[8094:6f6b] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-11 03:40:43.628 Df OnlyUs[8094:6f6b] [com.apple.BacklightServices:scenes] 0x600000c1a160 setDelegate:<0x600000c1a190 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:com.onlyus.app-default
+2026-12-11 03:40:43.635 Df OnlyUs[8094:6f6b] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-11 03:40:43.635 Df OnlyUs[8094:6f6b] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x102b0e400; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:40:43.635 Df OnlyUs[8094:6f6b] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x102b0e400; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:40:43.635 Df OnlyUs[8094:6f6b] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-11 03:40:43.723 Df OnlyUs[8094:6f6b] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x102a0dac0; contextId: 0x87072F51; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:40:43.725 Df OnlyUs[8094:6f80] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x60000260eb20; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default; status: ancestor> was:target
+2026-12-11 03:40:43.727 Df OnlyUs[8094:6f6b] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:40:43.814 Df OnlyUs[8094:6f6b] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [7DABCFE1-F850-4311-B2F6-ACA63D1CF96C] (reporting strategy default)>
+2026-12-11 03:40:43.814 Df OnlyUs[8094:6f6b] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [C4F81ACE-AD91-4B31-9A8C-E87C998B3824] (reporting strategy default)>
+2026-12-11 03:40:43.814 Df OnlyUs[8094:6f6b] [com.apple.network:activity] Set activity <nw_activity 50:1 [7DABCFE1-F850-4311-B2F6-ACA63D1CF96C] (reporting strategy default)> as the global parent
+2026-12-11 03:40:43.821 Df OnlyUs[8094:6f6b] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x102b0e400; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:40:43.823 Df OnlyUs[8094:6f6b] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: /Users/runner/Library/Developer/CoreSimulator/Devices/8545FCD7-2F29-4766-837F-78BDBA5135A3/data/Containers/Data/Application/076E2029-8073-4E57-AB40-559E00DB161D/Library/Application Support/Vault
+2026-12-11 03:40:44.218 Df OnlyUs[8094:6f6b] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:40:44.224 Df OnlyUs[8094:6f6b] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:40:44.767 Df OnlyUs[8094:6f6b] (Foundation) [OU] library has 3 posts
+2026-12-11 03:40:44.811 Df OnlyUs[8094:6f6b] [com.apple.network:activity] <nw_activity 50:1 [7DABCFE1-F850-4311-B2F6-ACA63D1CF96C] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2561ms
+2026-12-11 03:40:44.812 Df OnlyUs[8094:6f6b] [com.apple.network:activity] <nw_activity 50:2 [C4F81ACE-AD91-4B31-9A8C-E87C998B3824] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2561ms
+2026-12-11 03:40:44.812 Df OnlyUs[8094:6f6b] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [7DABCFE1-F850-4311-B2F6-ACA63D1CF96C] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-11 03:40:45.399 Df OnlyUs[8094:6f6b] (Foundation) [OU] opened screen home
+2026-12-11 03:41:16.070 Df OnlyUs[8795:771c] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-11 03:41:16.148 Df OnlyUs[8795:7718] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-11 03:41:16.150 Df OnlyUs[8795:7718] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:41:16.151 Df OnlyUs[8795:7718] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:41:16.151 Df OnlyUs[8795:7718] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:41:16.276 Df OnlyUs[8795:7718] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-11 03:41:16.284 Df OnlyUs[8795:7718] [com.apple.BacklightServices:scenes] 0x600000c0ab50 setDelegate:<0x600000c0ad60 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:com.onlyus.app-default
+2026-12-11 03:41:16.287 Df OnlyUs[8795:7718] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-11 03:41:16.287 Df OnlyUs[8795:7718] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x102a0b430; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:16.287 Df OnlyUs[8795:7718] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x102a0b430; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:16.287 Df OnlyUs[8795:7718] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-11 03:41:16.353 Df OnlyUs[8795:7718] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x102d0ee30; contextId: 0xE22D1AD9; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:16.356 Df OnlyUs[8795:771a] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x60000260d0e0; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default; status: ancestor> was:target
+2026-12-11 03:41:16.358 Df OnlyUs[8795:7718] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:41:16.484 Df OnlyUs[8795:7718] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [687FF085-F7FC-4051-84BA-3071E8EEA19E] (reporting strategy default)>
+2026-12-11 03:41:16.484 Df OnlyUs[8795:7718] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [56EE21EC-8978-4BC0-9E16-765641E56412] (reporting strategy default)>
+2026-12-11 03:41:16.484 Df OnlyUs[8795:7718] [com.apple.network:activity] Set activity <nw_activity 50:1 [687FF085-F7FC-4051-84BA-3071E8EEA19E] (reporting strategy default)> as the global parent
+2026-12-11 03:41:16.493 Df OnlyUs[8795:7718] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x102a0b430; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:16.496 Df OnlyUs[8795:7718] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: /Users/runner/Library/Developer/CoreSimulator/Devices/8545FCD7-2F29-4766-837F-78BDBA5135A3/data/Containers/Data/Application/076E2029-8073-4E57-AB40-559E00DB161D/Library/Application Support/Vault
+2026-12-11 03:41:16.771 Df OnlyUs[8795:7718] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:41:16.773 Df OnlyUs[8795:7718] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:41:17.340 Df OnlyUs[8795:7718] (Foundation) [OU] library has 3 posts
+2026-12-11 03:41:17.455 Df OnlyUs[8795:7718] [com.apple.network:activity] <nw_activity 50:1 [687FF085-F7FC-4051-84BA-3071E8EEA19E] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2353ms
+2026-12-11 03:41:17.455 Df OnlyUs[8795:7718] [com.apple.network:activity] <nw_activity 50:2 [56EE21EC-8978-4BC0-9E16-765641E56412] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2351ms
+2026-12-11 03:41:17.455 Df OnlyUs[8795:7718] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [687FF085-F7FC-4051-84BA-3071E8EEA19E] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-11 03:41:17.966 Df OnlyUs[8795:7718] (Foundation) [OU] push viewer("602FAE95-7B27-431B-BF3B-B06928FAB66D") on home depth=0/0/0
+2026-12-11 03:41:17.967 Df OnlyUs[8795:7718] (Foundation) [OU] opened screen viewer
+2026-12-11 03:41:18.391 Df OnlyUs[8795:7718] (Foundation) [OU] viewer appeared
+2026-12-11 03:41:18.427 Df OnlyUs[8795:7718] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _runOnIvarAccessQueueOperationThatMayChangeCurrentItemWithPreflightBlock:modificationBlock:error:]_block_invoke_2: currentItem KVO: P/MX will willChange AVPlayer.currentItem
+2026-12-11 03:41:18.427 Df OnlyUs[8795:7718] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _runOnIvarAccessQueueOperationThatMayChangeCurrentItemWithPreflightBlock:modificationBlock:error:]_block_invoke: currentItem KVO: P/MX did willChange AVPlayer.currentItem
+2026-12-11 03:41:18.427 Df OnlyUs[8795:7718] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _runOnIvarAccessQueueOperationThatMayChangeCurrentItemWithPreflightBlock:modificationBlock:error:]_block_invoke: P/MX setting timeControlStatus=0, reasonForWaitingToPlay=(null)
+2026-12-11 03:41:18.428 Df OnlyUs[8795:7718] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _runOnIvarAccessQueueOperationThatMayChangeCurrentItemWithPreflightBlock:modificationBlock:error:]_block_invoke: currentItem KVO: P/MX will didChange AVPlayer.currentItem
+2026-12-11 03:41:18.429 Df OnlyUs[8795:7718] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _runOnIvarAccessQueueOperationThatMayChangeCurrentItemWithPreflightBlock:modificationBlock:error:]_block_invoke: currentItem KVO: P/MX did didChange AVPlayer.currentItem
+2026-12-11 03:41:18.461 Df OnlyUs[8795:7720] [com.apple.coremedia:] <<<< FigCustomURLHandling >>>> curlh_finishLoadingOnQueue: AVAssetResourceLoader.0x600002c68180: requestID: 2, error: (null) (0)
+2026-12-11 03:41:18.500 Df OnlyUs[8795:771c] [com.apple.coremedia:] <<<< FigCustomURLHandling >>>> curlh_finishLoadingOnQueue: AVAssetResourceLoader.0x600002c68180: requestID: 4, error: (null) (0)
+2026-12-11 03:41:18.600 Df OnlyUs[8795:7718] [PrototypeTools:domain] Not observing PTDefaults on customer install.
+2026-12-11 03:41:19.420 Df OnlyUs[8795:77b1] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> itemfig_establishStereoAudioSpatializationPreferenceForAsset: <0x105279400|I/EHI.01>: Stereo Spatialization allowed by default due to asset containing video.
+2026-12-11 03:41:19.420 Df OnlyUs[8795:77b1] [com.apple.coremedia:] <<<< Automatic Media Selection >>>> _createSelectedMediaDictionaryForGroupUsingCriteria: Selected option by default (Option: ID=2, Language="und", Characteristics="") in public.audible
+2026-12-11 03:41:19.435 Df OnlyUs[8795:774c] [com.apple.coremedia:] <<<< FigCustomURLHandling >>>> curlh_finishLoadingOnQueue: AVAssetResourceLoader.0x600002c68180: requestID: 6, error: (null) (0)
+2026-12-11 03:41:19.446 Df OnlyUs[8795:774c] [com.apple.coreaudio:ddagg]        AggregateDevice.mm:887   Creating DefaultDeviceAggregate
+2026-12-11 03:41:19.486 Df OnlyUs[8795:774c] [com.apple.coreaudio:aqme]           AQMixEngine.cpp:733   AQMEDevice (0x102da9838) has neither a defaultOutStreamClient nor a defaultInStreamClient
+2026-12-11 03:41:19.493 Df OnlyUs[8795:7720] [com.apple.coreaudio:aqme]  MEDeviceStreamClient.cpp:245   AQME Default-InputOutput: client starting: <CA_UISoundClientBase@0x102cab1c0>; running count now 1
+2026-12-11 03:41:19.589 Df OnlyUs[8795:77cd] [com.apple.coremedia:] <<<< VMC >>>> vmc2BuildDecompressionSession: [0x103236800:P/MX:I/EHI.01.t1a] decompression session 0x60000351a520 (error 0)
+2026-12-11 03:41:19.679 Df OnlyUs[8795:77e2] [com.apple.coreaudio:aqme]  MEDeviceStreamClient.cpp:245   AQME Default-InputOutput: client starting: <AudioQueueObject@0x10524c600; Unknown FigPlayer; [8795]; play>; running count now 2
+2026-12-11 03:41:19.700 Df OnlyUs[8795:77e3] [com.apple.coreaudio:default] AQSTL aq(0x10524c600) start time resolved to: 9224 ioTS st: 9224 ht: 457.247048
+2026-12-11 03:41:31.866 Df OnlyUs[8795:7c85] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> itemfig_BossSeekDidComplete: <0x105279400|I/EHI.01> posting SeekDidComplete (seekID 1, seekError 0)
+2026-12-11 03:41:31.879 Df OnlyUs[8795:77e3] [com.apple.coreaudio:default] AQSTL aq(0x10524c600) start time resolved to: 13041 ioTS st: 546272 ht: 469.425965
+2026-12-11 03:41:35.936 Df OnlyUs[9356:7d14] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-11 03:41:35.991 Df OnlyUs[9356:7d0d] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-11 03:41:35.992 Df OnlyUs[9356:7d0d] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:41:35.992 Df OnlyUs[9356:7d0d] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:41:35.993 Df OnlyUs[9356:7d0d] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:41:36.083 Df OnlyUs[9356:7d0d] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-11 03:41:36.091 Df OnlyUs[9356:7d0d] [com.apple.BacklightServices:scenes] 0x600000c129a0 setDelegate:<0x600000c12dc0 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:com.onlyus.app-default
+2026-12-11 03:41:36.094 Df OnlyUs[9356:7d0d] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-11 03:41:36.094 Df OnlyUs[9356:7d0d] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x100a0b0e0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:36.094 Df OnlyUs[9356:7d0d] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x100a0b0e0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:36.094 Df OnlyUs[9356:7d0d] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-11 03:41:36.142 Df OnlyUs[9356:7d0d] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x100b138a0; contextId: 0x4FC4FE03; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:36.146 Df OnlyUs[9356:7d0d] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:41:36.146 Df OnlyUs[9356:7d11] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x6000026099e0; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default; status: ancestor> was:target
+2026-12-11 03:41:36.232 Df OnlyUs[9356:7d0d] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [945FD49C-A6EF-43EE-ABAE-D50518223793] (reporting strategy default)>
+2026-12-11 03:41:36.232 Df OnlyUs[9356:7d0d] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [E8A6C602-7F87-4D79-B854-DA755B09BFFD] (reporting strategy default)>
+2026-12-11 03:41:36.232 Df OnlyUs[9356:7d0d] [com.apple.network:activity] Set activity <nw_activity 50:1 [945FD49C-A6EF-43EE-ABAE-D50518223793] (reporting strategy default)> as the global parent
+2026-12-11 03:41:36.237 Df OnlyUs[9356:7d0d] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x100a0b0e0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:36.240 Df OnlyUs[9356:7d0d] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: /Users/runner/Library/Developer/CoreSimulator/Devices/8545FCD7-2F29-4766-837F-78BDBA5135A3/data/Containers/Data/Application/076E2029-8073-4E57-AB40-559E00DB161D/Library/Application Support/Vault
+2026-12-11 03:41:36.449 Df OnlyUs[9356:7d0d] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:41:36.450 Df OnlyUs[9356:7d0d] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:41:36.856 Df OnlyUs[9356:7d0d] (Foundation) [OU] library has 3 posts
+2026-12-11 03:41:36.952 Df OnlyUs[9356:7d0d] [com.apple.network:activity] <nw_activity 50:1 [945FD49C-A6EF-43EE-ABAE-D50518223793] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1709ms
+2026-12-11 03:41:36.952 Df OnlyUs[9356:7d0d] [com.apple.network:activity] <nw_activity 50:2 [E8A6C602-7F87-4D79-B854-DA755B09BFFD] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1709ms
+2026-12-11 03:41:36.952 Df OnlyUs[9356:7d0d] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [945FD49C-A6EF-43EE-ABAE-D50518223793] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-11 03:41:37.501 Df OnlyUs[9356:7d0d] (Foundation) [OU] push viewer("09C5C33B-9979-4CEB-A4D9-FAAC5F118CF4") on home depth=0/0/0
+2026-12-11 03:41:37.501 Df OnlyUs[9356:7d0d] (Foundation) [OU] opened screen photoset
+2026-12-11 03:41:37.677 Df OnlyUs[9356:7d0d] (Foundation) [OU] viewer appeared
+2026-12-11 03:41:50.662 Df OnlyUs[10058:8412] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-11 03:41:50.713 Df OnlyUs[10058:840d] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-11 03:41:50.714 Df OnlyUs[10058:840d] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:41:50.714 Df OnlyUs[10058:840d] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:41:50.714 Df OnlyUs[10058:840d] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:41:50.792 Df OnlyUs[10058:840d] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-11 03:41:50.804 Df OnlyUs[10058:840d] [com.apple.BacklightServices:scenes] 0x600000c0dce0 setDelegate:<0x600000c006c0 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:com.onlyus.app-default
+2026-12-11 03:41:50.806 Df OnlyUs[10058:840d] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-11 03:41:50.806 Df OnlyUs[10058:840d] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x103505780; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:50.806 Df OnlyUs[10058:840d] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x103505780; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:50.807 Df OnlyUs[10058:840d] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-11 03:41:50.883 Df OnlyUs[10058:840d] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x10350d1f0; contextId: 0x38BF9F12; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:50.886 Df OnlyUs[10058:8416] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x60000260db60; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default; status: ancestor> was:target
+2026-12-11 03:41:50.888 Df OnlyUs[10058:840d] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:41:50.945 Df OnlyUs[10058:840d] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [EC606E96-C094-4EBD-A452-39A3E8E0C22C] (reporting strategy default)>
+2026-12-11 03:41:50.945 Df OnlyUs[10058:840d] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [F52C3415-903C-4C26-90F6-3677DCC0967E] (reporting strategy default)>
+2026-12-11 03:41:50.945 Df OnlyUs[10058:840d] [com.apple.network:activity] Set activity <nw_activity 50:1 [EC606E96-C094-4EBD-A452-39A3E8E0C22C] (reporting strategy default)> as the global parent
+2026-12-11 03:41:50.957 Df OnlyUs[10058:840d] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x103505780; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:41:50.958 Df OnlyUs[10058:840d] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: /Users/runner/Library/Developer/CoreSimulator/Devices/8545FCD7-2F29-4766-837F-78BDBA5135A3/data/Containers/Data/Application/076E2029-8073-4E57-AB40-559E00DB161D/Library/Application Support/Vault
+2026-12-11 03:41:51.200 Df OnlyUs[10058:840d] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:41:51.204 Df OnlyUs[10058:840d] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:41:51.657 Df OnlyUs[10058:840d] (Foundation) [OU] library has 3 posts
+2026-12-11 03:41:51.763 Df OnlyUs[10058:840d] [com.apple.network:activity] <nw_activity 50:1 [EC606E96-C094-4EBD-A452-39A3E8E0C22C] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1810ms
+2026-12-11 03:41:51.763 Df OnlyUs[10058:840d] [com.apple.network:activity] <nw_activity 50:2 [F52C3415-903C-4C26-90F6-3677DCC0967E] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1809ms
+2026-12-11 03:41:51.763 Df OnlyUs[10058:840d] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [EC606E96-C094-4EBD-A452-39A3E8E0C22C] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-11 03:41:52.280 Df OnlyUs[10058:840d] (Foundation) [OU] opened screen vertical
+2026-12-11 03:41:52.433 Df OnlyUs[10058:840d] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _runOnIvarAccessQueueOperationThatMayChangeCurrentItemWithPreflightBlock:modificationBlock:error:]_block_invoke_2: currentItem KVO: P/VW will willChange AVPlayer.currentItem
+2026-12-11 03:41:52.433 Df OnlyUs[10058:840d] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _runOnIvarAccessQueueOperationThatMayChangeCurrentItemWithPreflightBlock:modificationBlock:error:]_block_invoke: currentItem KVO: P/VW did willChange AVPlayer.currentItem
+2026-12-11 03:41:52.433 Df OnlyUs[10058:840d] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _runOnIvarAccessQueueOperationThatMayChangeCurrentItemWithPreflightBlock:modificationBlock:error:]_block_invoke: P/VW setting timeControlStatus=0, reasonForWaitingToPlay=(null)
+2026-12-11 03:41:52.434 Df OnlyUs[10058:840d] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _runOnIvarAccessQueueOperationThatMayChangeCurrentItemWithPreflightBlock:modificationBlock:error:]_block_invoke: currentItem KVO: P/VW will didChange AVPlayer.currentItem
+2026-12-11 03:41:52.434 Df OnlyUs[10058:840d] [com.apple.coremedia:] <<<< AVPlayer >>>> -[AVPlayer _runOnIvarAccessQueueOperationThatMayChangeCurrentItemWithPreflightBlock:modificationBlock:error:]_block_invoke: currentItem KVO: P/VW did didChange AVPlayer.currentItem
+2026-12-11 03:41:52.453 Df OnlyUs[10058:8415] [com.apple.coremedia:] <<<< FigCustomURLHandling >>>> curlh_finishLoadingOnQueue: AVAssetResourceLoader.0x600002c3ba80: requestID: 2, error: (null) (0)
+2026-12-11 03:41:52.660 Df OnlyUs[10058:8446] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> itemfig_establishStereoAudioSpatializationPreferenceForAsset: <0x103931c00|I/ZGA.01>: Stereo Spatialization allowed by default due to asset containing video.
+2026-12-11 03:41:52.661 Df OnlyUs[10058:8446] [com.apple.coremedia:] <<<< Automatic Media Selection >>>> _createSelectedMediaDictionaryForGroupUsingCriteria: Selected option by default (Option: ID=2, Language="und", Characteristics="") in public.audible
+2026-12-11 03:41:52.666 Df OnlyUs[10058:8415] [com.apple.coremedia:] <<<< FigCustomURLHandling >>>> curlh_finishLoadingOnQueue: AVAssetResourceLoader.0x600002c3ba80: requestID: 6, error: (null) (0)
+2026-12-11 03:41:52.673 Df OnlyUs[10058:8411] [com.apple.coreaudio:ddagg]        AggregateDevice.mm:887   Creating DefaultDeviceAggregate
+2026-12-11 03:41:52.705 Df OnlyUs[10058:8411] [com.apple.coreaudio:aqme]           AQMixEngine.cpp:733   AQMEDevice (0x103431628) has neither a defaultOutStreamClient nor a defaultInStreamClient
+2026-12-11 03:41:52.709 Df OnlyUs[10058:8415] [com.apple.coreaudio:aqme]  MEDeviceStreamClient.cpp:245   AQME Default-InputOutput: client starting: <CA_UISoundClientBase@0x10351a700>; running count now 1
+2026-12-11 03:41:52.763 Df OnlyUs[10058:8446] [com.apple.coremedia:] <<<< VMC >>>> vmc2BuildDecompressionSession: [0x106140c00:P/VW:I/ZGA.01.t1a] decompression session 0x60000350de40 (error 0)
+2026-12-11 03:41:52.837 Df OnlyUs[10058:8453] [com.apple.coreaudio:aqme]  MEDeviceStreamClient.cpp:245   AQME Default-InputOutput: client starting: <AudioQueueObject@0x1059ed600; Unknown FigPlayer; [10058]; play>; running count now 2
+2026-12-11 03:41:52.858 Df OnlyUs[10058:8458] [com.apple.coreaudio:default] AQSTL aq(0x1059ed600) start time resolved to: 7884 ioTS st: 7884 ht: 490.405337
+2026-12-11 03:42:00.986 Df OnlyUs[10058:8452] [com.apple.coremedia:player] <<<< FigFilePlayer >>>> itemfig_BossSeekDidComplete: <0x103931c00|I/ZGA.01> posting SeekDidComplete (seekID 1, seekError 0)
+2026-12-11 03:42:00.997 Df OnlyUs[10058:8458] [com.apple.coreaudio:default] AQSTL aq(0x1059ed600) start time resolved to: 10448 ioTS st: 366800 ht: 498.544004
+2026-12-11 03:42:08.185 Df OnlyUs[11105:8de8] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-11 03:42:08.267 Df OnlyUs[11105:8de1] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-11 03:42:08.268 Df OnlyUs[11105:8de1] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:42:08.268 Df OnlyUs[11105:8de1] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:42:08.268 Df OnlyUs[11105:8de1] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 03:42:08.287 Df OnlyUs[11105:8de1] [com.apple.BacklightServices:scenes] 0x600000c104b0 setDelegate:<0x600000c102d0 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:com.onlyus.app-default
+2026-12-11 03:42:08.290 Df OnlyUs[11105:8de1] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-11 03:42:08.294 Df OnlyUs[11105:8de1] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-11 03:42:08.294 Df OnlyUs[11105:8de1] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x10070b7b0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:42:08.294 Df OnlyUs[11105:8de1] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x10070b7b0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:42:08.295 Df OnlyUs[11105:8de1] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-11 03:42:08.364 Df OnlyUs[11105:8de1] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x10070e640; contextId: 0xEBA4B06E; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:42:08.366 Df OnlyUs[11105:8de1] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:42:08.366 Df OnlyUs[11105:8de8] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x600002608720; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default; status: ancestor> was:target
+2026-12-11 03:42:08.480 Df OnlyUs[11105:8de1] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [756CBA86-8B90-45F5-B5B8-256C6A23F450] (reporting strategy default)>
+2026-12-11 03:42:08.480 Df OnlyUs[11105:8de1] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [AA12CA6E-F59C-4729-9BA0-DFB0CF18782D] (reporting strategy default)>
+2026-12-11 03:42:08.480 Df OnlyUs[11105:8de1] [com.apple.network:activity] Set activity <nw_activity 50:1 [756CBA86-8B90-45F5-B5B8-256C6A23F450] (reporting strategy default)> as the global parent
+2026-12-11 03:42:08.484 Df OnlyUs[11105:8de1] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0
+2026-12-11 03:42:08.492 Df OnlyUs[11105:8de1] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x10070b7b0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.onlyus.app-default
+2026-12-11 03:42:08.494 Df OnlyUs[11105:8de1] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: /Users/runner/Library/Developer/CoreSimulator/Devices/8545FCD7-2F29-4766-837F-78BDBA5135A3/data/Containers/Data/Application/076E2029-8073-4E57-AB40-559E00DB161D/Library/Application Support/Vault
+2026-12-11 03:42:08.696 Df OnlyUs[11105:8de1] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.onlyus.app-default  persistentID: 9C19ADBB-E65B-40D1-B1BC-4C93B5262FA0

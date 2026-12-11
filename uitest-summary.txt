@@ -1,0 +1,15 @@
+Test Case '-[OnlyUsUITests.StressTests testStressNavigation]' started.
+[UITEST] round 0
+[UITEST] round 1
+[UITEST] round 2
+[UITEST] round 3
+[UITEST] round 4
+[UITEST] round 5
+Test Case '-[OnlyUsUITests.StressTests testStressNavigation]' passed (490.203 seconds).
+Test Case '-[OnlyUsUITests.StressTests testVerticalStyles]' started.
+Test Case '-[OnlyUsUITests.StressTests testVerticalStyles]' passed (44.041 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 534.244 (534.249) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 534.244 (534.252) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 534.244 (534.274) seconds
+** TEST SUCCEEDED **
+exit status 0
