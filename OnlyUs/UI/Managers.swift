@@ -368,6 +368,7 @@ struct CommentPacksView: View {
     @EnvironmentObject private var store: LibraryStore
     @State private var editing: CommentPack?
     @State private var deleting: CommentPack?
+    @State private var showPaste = false
 
     var body: some View {
         ZStack {
@@ -388,7 +389,13 @@ struct CommentPacksView: View {
                             Button { editing = pack } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text("#\(pack.tag)").foregroundStyle(pack.enabled ? .white : Theme.dim)
+                                        HStack(spacing: 6) {
+                                            Text("#\(pack.tag)").foregroundStyle(pack.enabled ? .white : Theme.dim)
+                                            Text(pack.style == "slang" ? "Slang" : pack.style == "classic" ? "Classic" : pack.style == "explicit" ? "18+" : "Yours")
+                                                .font(.caption2.weight(.bold)).foregroundStyle(Theme.dim)
+                                                .padding(.horizontal, 6).padding(.vertical, 2)
+                                                .background(Color.white.opacity(0.08), in: Capsule())
+                                        }
                                         Text(pack.comments.first ?? "No comments yet").font(.caption).foregroundStyle(Theme.dim).lineLimit(1)
                                     }
                                     Spacer()
@@ -400,11 +407,12 @@ struct CommentPacksView: View {
                             }
                         }
                     } footer: {
-                        Text("When a post has one of these tags, its random comments come from that pack. Add your own tags and write the comments you want to see, one per line.")
+                        Text("When a post has one of these tags, its random comments come from that pack. Slang and Classic packs follow Settings → Comment style; packs you make are always used. Add your own tags and write the comments you want to see, one per line.")
                     }
                     .listRowBackground(Color.white.opacity(0.06))
 
                     Section {
+                        Button("Paste packs from text") { showPaste = true }
                         Button("Restore built-in packs") { store.restoreBuiltInPacks() }
                     }
                     .listRowBackground(Color.white.opacity(0.06))
@@ -413,6 +421,7 @@ struct CommentPacksView: View {
             }
         }
         .sheet(item: $editing) { pack in CommentPackEditor(pack: pack) }
+        .sheet(isPresented: $showPaste) { PastePacksSheet() }
         .confirmationDialog("Delete #\(deleting?.tag ?? "")?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
             Button("Delete pack", role: .destructive) { if let d = deleting { store.deleteCommentPack(d.id) }; deleting = nil }
         }
@@ -426,6 +435,7 @@ struct CommentPackEditor: View {
     @State private var tag = ""
     @State private var text = ""
     @State private var enabled = true
+    @State private var explicit = false
     @State private var loaded = false
 
     var body: some View {
@@ -437,8 +447,9 @@ struct CommentPackEditor: View {
                         TextField("tag", text: $tag).textInputAutocapitalization(.never).autocorrectionDisabled()
                     }
                     Toggle("Use this pack", isOn: $enabled)
+                    Toggle("Explicit pack (18+ only)", isOn: $explicit)
                 } footer: {
-                    Text("Posts tagged with this word get these comments.")
+                    Text("Posts tagged with this word get these comments. Explicit packs are only used while Explicit mode is on.")
                 }
                 .listRowBackground(Color.white.opacity(0.06))
                 Section {
@@ -461,6 +472,7 @@ struct CommentPackEditor: View {
                         p.tag = tag.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "#", with: "")
                         p.comments = text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
                         p.enabled = enabled
+                        if explicit { p.style = "explicit" } else if p.style == "explicit" { p.style = nil }
                         store.saveCommentPack(p)
                         dismiss()
                     }
@@ -475,7 +487,86 @@ struct CommentPackEditor: View {
             tag = pack.tag
             text = pack.comments.joined(separator: "\n")
             enabled = pack.enabled
+            explicit = pack.style == "explicit"
             loaded = true
         }
+    }
+}
+
+/// Bulk-add packs from text written anywhere (Notes, etc.):
+///   #tag
+///   comment one
+///   comment two
+///   #another tag
+///   ...
+struct PastePacksSheet: View {
+    @EnvironmentObject private var store: LibraryStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+    @State private var explicit = false
+
+    private var parsed: [(String, [String])] {
+        var out: [(String, [String])] = []
+        for raw in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.hasPrefix("#") {
+                let tag = String(line.dropFirst()).trimmingCharacters(in: .whitespaces)
+                if !tag.isEmpty { out.append((tag, [])) }
+            } else if !line.isEmpty, !out.isEmpty {
+                out[out.count - 1].1.append(line)
+            }
+        }
+        return out.filter { !$0.1.isEmpty }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextEditor(text: $text)
+                        .frame(minHeight: 280)
+                        .font(.system(.body, design: .monospaced))
+                        .scrollContentBackground(.hidden)
+                } header: {
+                    Text("Paste your packs")
+                } footer: {
+                    Text("Start each pack with #tag on its own line, then one comment per line. A pack with a tag that already exists gets these comments added to it.")
+                }
+                .listRowBackground(Color.white.opacity(0.06))
+                Section {
+                    Toggle("Explicit packs (18+ only)", isOn: $explicit)
+                    let p = parsed
+                    Text(p.isEmpty ? "No packs found yet" : "\(p.count) pack\(p.count == 1 ? "" : "s"), \(p.reduce(0) { $0 + $1.1.count }) comments")
+                        .foregroundStyle(Theme.dim)
+                }
+                .listRowBackground(Color.white.opacity(0.06))
+            }
+            .scrollContentBackground(.hidden)
+            .navigationTitle("Paste packs")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") {
+                        let style: String? = explicit ? "explicit" : nil
+                        for (tag, comments) in parsed {
+                            if var existing = store.commentPacks.first(where: {
+                                Engagement.normalize($0.tag) == Engagement.normalize(tag) && $0.style == style
+                            }) {
+                                existing.comments += comments.filter { !existing.comments.contains($0) }
+                                store.saveCommentPack(existing)
+                            } else {
+                                store.saveCommentPack(CommentPack(id: UUID().uuidString, tag: tag, comments: comments, style: style))
+                            }
+                        }
+                        store.notify("Added \(parsed.count) pack\(parsed.count == 1 ? "" : "s")")
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                    .disabled(parsed.isEmpty)
+                }
+            }
+        }
+        .glassSheetBackground()
     }
 }

@@ -53,8 +53,16 @@ final class AppNav: ObservableObject {
 
     func push(_ r: Route) {
         // Ignore a second push fired during the first one's animation (double taps).
-        guard Date().timeIntervalSince(lastPush) > 0.45 else { return }
+        guard Date().timeIntervalSince(lastPush) > 0.45 else {
+            #if DEBUG
+            NSLog("[OU] push ignored (debounce) \(r)")
+            #endif
+            return
+        }
         lastPush = Date()
+        #if DEBUG
+        NSLog("[OU] push \(r) on \(tab) depth=\(homePath.count)/\(verticalPath.count)/\(profilePath.count)")
+        #endif
         switch tab {
         case .home: homePath.append(r)
         case .vertical: verticalPath.append(r)

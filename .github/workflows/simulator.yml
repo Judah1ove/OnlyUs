@@ -81,6 +81,8 @@ jobs:
           cp /tmp/ou-uitest/* screens/uitest/ 2>/dev/null || true
           xcrun xcresulttool export attachments --path uitest.xcresult --output-path screens/uitest/attachments > /dev/null 2>&1 || true
           echo "exit status $status" >> screens/uitest-summary.txt
+          cp uitest.log screens/uitest-full.log
+          xcrun simctl spawn "$UDID" log show --last 20m --style compact --predicate 'process == "OnlyUs"' 2>/dev/null | grep "\[OU\]" > screens/uitest-app-log.txt || true
           tail -40 screens/uitest-summary.txt
 
       - name: Publish screenshots to ci-screens branch

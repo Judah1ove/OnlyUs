@@ -5,6 +5,7 @@ struct HomeView: View {
     @EnvironmentObject private var nav: AppNav
     @State private var sort: SortMode = .recent
     @State private var discoverSeed = UInt64.random(in: 1...UInt64.max)
+    @State private var confirmExplicit = false
 
     private let sections = ["Home", "Discover", "Videos", "Photos"]
 
@@ -27,12 +28,29 @@ struct HomeView: View {
             }
             .refreshable { discoverSeed = UInt64.random(in: 1...UInt64.max) }
         }
+        .alert("Turn on Explicit mode?", isPresented: $confirmExplicit) {
+            Button("Cancel", role: .cancel) {}
+            Button("OK") { store.updateSettings { $0.explicitMode = true } }
+        } message: {
+            Text("Explicit mode switches tags and random comments to your explicit comment packs. Make sure only the two of you can see this screen.")
+        }
     }
 
     private var header: some View {
         HStack {
             Wordmark()
             Spacer()
+            Button {
+                if store.settings.explicitMode { store.updateSettings { $0.explicitMode = false } } else { confirmExplicit = true }
+            } label: {
+                Text("18+").font(.system(size: 13, weight: .heavy))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10).frame(height: 32)
+                    .background(Capsule().fill(store.settings.explicitMode ? Theme.accent(store.settings.accentHex) : Color.white.opacity(0.1)))
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.15), lineWidth: 0.75))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(store.settings.explicitMode ? "Explicit mode on" : "Explicit mode off")
             GlassIconButton(systemImage: "plus", size: 40) { nav.showAdd = true }
                 .accessibilityLabel("Add media")
             GlassIconButton(systemImage: "magnifyingglass", size: 40) { nav.push(.search) }
@@ -118,7 +136,12 @@ struct HomeView: View {
         .padding(.horizontal, 16)
     }
 
-    private func open(_ p: Post) { nav.push(.viewer(p.id)) }
+    private func open(_ p: Post) {
+        #if DEBUG
+        NSLog("[OU] card tapped \(p.title)")
+        #endif
+        nav.push(.viewer(p.id))
+    }
 }
 
 struct SearchView: View {

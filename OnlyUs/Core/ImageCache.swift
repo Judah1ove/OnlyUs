@@ -122,9 +122,14 @@ struct VaultImage: View {
                         .resizable()
                         .aspectRatio(contentMode: contentMode)
                         .transition(.opacity)
+                        // A filled image draws past its frame (then gets clipped), but clipping
+                        // doesn't limit touches: without this, the hidden overflow sat on top of
+                        // nearby buttons and silently swallowed taps.
+                        .allowsHitTesting(false)
                 }
             }
             .clipped()
+            .contentShape(Rectangle())
         .task(id: key) {
             guard let key else { image = nil; return }
             if let hit = store.images.peek(key) { image = hit; return }

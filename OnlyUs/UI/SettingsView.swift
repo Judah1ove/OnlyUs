@@ -94,6 +94,10 @@ struct SettingsView: View {
                 Text("Small (grid)").tag(CardSize.small)
             }
             Toggle("Simulated likes & comments", isOn: bind(\.simulatedEngagement))
+            Toggle("Explicit mode (18+)", isOn: bind(\.explicitMode))
+            Picker("Comment style", selection: bind(\.commentStyle)) {
+                ForEach(CommentStyle.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
             Button { nav.push(.commentPacks) } label: { Label("Comment packs", systemImage: "text.bubble") }
                 .foregroundStyle(.white)
             Toggle("Show titles", isOn: bind(\.showTitles))

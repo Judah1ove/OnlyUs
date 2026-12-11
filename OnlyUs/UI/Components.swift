@@ -375,7 +375,9 @@ struct LabelTokenField: View {
                 .submitLabel(.done)
                 .onSubmit(commit)
                 .onChange(of: input) { v in if v.hasSuffix(",") { commit() } }
-            let packTags = kind == .tag ? store.commentPacks.filter(\.enabled).map(\.tag) : []
+            let packTags = kind == .tag
+                ? store.commentPacks.filter { $0.enabled && ($0.style != "explicit" || store.settings.explicitMode) }.map(\.tag)
+                : []
             var seen = Set<String>()
             let candidates = (store.labels(kind).map(\.name) + packTags).filter { seen.insert($0.lowercased()).inserted }
             let suggestions = candidates.filter { n in

@@ -30,6 +30,9 @@ struct ViewerView: View {
             }
         }
         .onAppear {
+            #if DEBUG
+            NSLog("[OU] viewer appeared")
+            #endif
             store.recordView(postId)
             player.claim(token)
             loadCurrent(autoplay: store.settings.autoplay)
@@ -442,7 +445,8 @@ struct CommentsSheet: View {
                 VStack(spacing: 2) {
                     Text("\(post.map { Format.count(store.shownComments($0)) } ?? "0") comments").font(.subheadline.weight(.bold))
                     if store.simulated {
-                        Text("Comments are random").font(.caption2).foregroundStyle(Theme.dim)
+                        Text(store.settings.explicitMode ? "Comments are random · Explicit" : "Comments are random")
+                            .font(.caption2).foregroundStyle(Theme.dim)
                     }
                 }
                 HStack {

@@ -23,6 +23,7 @@ final class LibraryStore: ObservableObject {
         self.vault = vault
         self.images = ImageCache(vault: vault)
         doc = try LibraryStore.load(vault: vault)
+        migratePacks()
         cleanPartials()
     }
 
@@ -41,6 +42,21 @@ final class LibraryStore: ObservableObject {
             }
             throw error
         }
+    }
+
+    /// Older saved pack lists: mark the built-in classic packs and add packs added since.
+    private func migratePacks() {
+        guard var packs = doc.commentPacks else { return }
+        var changed = false
+        for i in packs.indices where packs[i].style == nil && packs[i].id.hasPrefix("builtin-") {
+            packs[i].style = "classic"
+            changed = true
+        }
+        for b in CommentPacks.builtIn where !packs.contains(where: { $0.id == b.id }) {
+            packs.append(b)
+            changed = true
+        }
+        if changed { doc.commentPacks = packs }
     }
 
     private func cleanPartials() {
@@ -483,7 +499,7 @@ final class LibraryStore: ObservableObject {
     func restoreBuiltInPacks() {
         mutate { d in
             var packs = d.commentPacks ?? []
-            for b in CommentPacks.builtIn where !packs.contains(where: { $0.tag.caseInsensitiveCompare(b.tag) == .orderedSame }) {
+            for b in CommentPacks.builtIn where !packs.contains(where: { $0.id == b.id }) {
                 packs.append(b)
             }
             d.commentPacks = packs

@@ -50,6 +50,20 @@ struct CommentPack: Codable, Identifiable, Hashable {
     var tag: String
     var comments: [String]
     var enabled: Bool = true
+    /// "classic" or "slang" for built-in packs, "explicit" for packs used only in Explicit mode;
+    /// nil = your own pack, used with every style.
+    var style: String? = nil
+}
+
+enum CommentStyle: String, Codable, CaseIterable {
+    case slang, classic, mix
+    var title: String {
+        switch self {
+        case .slang: return "Slang"
+        case .classic: return "Classic"
+        case .mix: return "Mix"
+        }
+    }
 }
 
 enum VerticalStyle: String, Codable, CaseIterable {
@@ -136,6 +150,8 @@ struct AppSettings: Codable, Equatable {
     var showBadges = true
     var simulatedEngagement = true
     var verticalStyle: VerticalStyle = .x
+    var commentStyle: CommentStyle = .slang
+    var explicitMode = false
     // Playback
     var autoplay = true
     var startMuted = false
@@ -183,6 +199,8 @@ struct AppSettings: Codable, Equatable {
         showBadges = v(.showBadges, d.showBadges)
         simulatedEngagement = v(.simulatedEngagement, d.simulatedEngagement)
         verticalStyle = v(.verticalStyle, d.verticalStyle)
+        commentStyle = v(.commentStyle, d.commentStyle)
+        explicitMode = v(.explicitMode, d.explicitMode)
         autoplay = v(.autoplay, d.autoplay)
         startMuted = v(.startMuted, d.startMuted)
         playbackSpeed = v(.playbackSpeed, d.playbackSpeed)

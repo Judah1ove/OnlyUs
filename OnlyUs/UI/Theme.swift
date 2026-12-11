@@ -54,12 +54,15 @@ struct GlassBackground: View {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.03)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75)
         )
+        // Decoration only: the enlarged blurred image must never catch touches.
+        .allowsHitTesting(false)
     }
 }
 
 extension View {
     func glass(_ ambientKey: String? = nil, radius: CGFloat = Theme.panelRadius, ambientOpacity: Double = 0.55) -> some View {
         background(GlassBackground(ambientKey: ambientKey, cornerRadius: radius, ambientOpacity: ambientOpacity))
+            .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 }
 

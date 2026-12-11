@@ -65,15 +65,29 @@ enum Engagement {
         return randomUser(&r)
     }
 
-    /// Comment texts that fit a post: from the enabled packs whose tag matches one of the
-    /// post's tags or categories, otherwise the general pool.
-    static func pool(for tagNames: [String], packs: [CommentPack]) -> [String] {
+    /// Comment texts that fit a post: from the enabled packs (in the chosen comment style)
+    /// whose tag matches one of the post's tags or categories, otherwise the general pool.
+    static func pool(for tagNames: [String], packs: [CommentPack], style: CommentStyle, explicit: Bool) -> [String] {
         let names = Set(tagNames.map { normalize($0) })
-        let matched = packs.filter { $0.enabled && names.contains(normalize($0.tag)) }.flatMap(\.comments)
+        func fits(_ p: CommentPack) -> Bool {
+            guard let st = p.style else { return true }
+            if st == "explicit" { return explicit }
+            return style == .mix || st == style.rawValue
+        }
+        let candidates = packs.filter { $0.enabled && fits($0) && names.contains(normalize($0.tag)) }
+        // In Explicit mode, explicit packs lead whenever one matches.
+        let explicitMatches = candidates.filter { $0.style == "explicit" }.flatMap(\.comments)
+        let matched = (explicitMatches + explicitMatches + candidates.flatMap(\.comments))
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        if matched.isEmpty { return general }
+        let base: [String]
+        switch style {
+        case .slang: base = generalSlang
+        case .classic: base = general
+        case .mix: base = generalSlang + general
+        }
+        if matched.isEmpty { return base }
         // Mostly matching comments, with a few general reactions mixed in.
-        return matched + matched + Array(general.prefix(max(4, matched.count / 3)))
+        return matched + matched + Array(base.prefix(max(4, matched.count / 3)))
     }
 
     static func normalize(_ s: String) -> String {
@@ -111,7 +125,25 @@ enum Engagement {
         "amari.glow", "rosegold.rae", "kenji.k", "lexi.loves", "dom.ino", "summer.sage", "jasmine.blu",
         "tyreek.vibez", "ivy.and.oak", "mila.moon", "chris.p", "bella_bae", "noah.nights", "keke.palm",
         "sienna.sky", "dre.daily", "maya.mae", "camille.c", "renzo.r", "night.owl.88", "sk8r.jay",
-        "creole.queen", "tre.walker", "angel.face", "lowkey.lex", "big.mike", "southern.belle"
+        "creole.queen", "tre.walker", "angel.face", "lowkey.lex", "big.mike", "southern.belle",
+        "yungdre_", "certifiedlover.k", "jaylasworld", "2wavy.marcus", "kingkash_", "itsjustnia", "lilmamii.jas",
+        "tre.da.goat", "dmvfinest", "atl.kenny", "shesoboujee__", "realtalkrome", "hoodcelebrity.j", "zaddy.zo",
+        "mookie.tv", "thatgirlkiara", "drippy.dom", "lexxx.o", "nawfside.nate", "ceo.of.vibes", "bigsteppa_",
+        "slimthick.ty", "jus.chillin.j", "kashmoney23", "prettyprincess.b", "coldest.kev", "baddie.bre"
+    ]
+
+    static let generalSlang = [
+        "nah this crazy 😭", "who let her be this fine", "the way i ran this back 5 times 😭", "LMAOO not at 2am",
+        "she ate fr", "this the content i be needing", "twin you outdid yourself 😭🔥", "y'all wildin 😭",
+        "say less 🔥", "bro got the cheat codes", "i need a wife like this ong", "WHY is this on my feed rn 😭",
+        "ain't no way 😭", "this hard asl", "i'm screaming 😭😭", "no thoughts just 🔥", "you a lucky man fr fr",
+        "she bad bad", "bro posted this like we wasn't gon notice 😭", "real ones know", "highkey obsessed",
+        "this should be illegal 😭", "need part 2 like YESTERDAY", "on GOD 😭🔥", "who gave y'all permission 😭",
+        "the energy is immaculate", "bro is NOT single and it shows 😭", "not me watching this at work 💀",
+        "she know she fine 😮‍💨", "this type of love tho", "ong this my favorite page", "bookmarked for research purposes 🤓",
+        "the replay button getting abused rn 😭", "ok i see you 👀", "y'all really be outside 😭", "certified W",
+        "sheesh 🥶", "bro living my dream", "i'm weak 😭", "ts hard fr", "lowkey goals highkey jealous",
+        "drop the routine 😭", "it's the ___ for me 😭", "she him 😭", "no bc why is this so good"
     ]
 
     static let general = [
@@ -133,10 +165,10 @@ enum Engagement {
 /// tags with your own comments in Settings → Comment packs.
 enum CommentPacks {
     static func pack(_ tag: String, _ comments: [String]) -> CommentPack {
-        CommentPack(id: "builtin-" + Engagement.normalize(tag), tag: tag, comments: comments)
+        CommentPack(id: "builtin-" + Engagement.normalize(tag), tag: tag, comments: comments, style: "classic")
     }
 
-    static let builtIn: [CommentPack] = [
+    static let classic: [CommentPack] = [
         pack("booty", ["That booty is unreal 🍑", "Lord have mercy 🍑", "The way it moves 😮‍💨", "Built different fr",
                        "Cake for days 🎂", "That view though 👀", "Somebody's eating good 🍑", "I'd never leave the house",
                        "The shape is crazy", "🍑🍑🍑"]),
@@ -176,6 +208,59 @@ enum CommentPacks {
         pack("bedroom", ["The bedroom is the best room 😏", "Sheets never stood a chance", "Do not disturb 🚫", "Neighbors heard everything 😂",
                          "Late nights like this 🌙"])
     ]
+
+    static func slang(_ tag: String, _ comments: [String]) -> CommentPack {
+        CommentPack(id: "slang-" + Engagement.normalize(tag), tag: tag, comments: comments, style: "slang")
+    }
+
+    static let slangPacks: [CommentPack] = [
+        slang("booty", ["that thang SAT 😭", "she got a whole donk back there", "the cake is caking 🎂", "bro is eating GOOD 🍑",
+                        "how she fit in them jeans tho 😭", "i'd never get nothing done in that house fr", "she built like a stallion fr 🐎",
+                        "the jiggle got me deceased 💀", "ass so fat it got its own zip code 😭", "now THAT'S a donk",
+                        "back so big she need a permit 😭", "that's a blessing fr 🙏", "the way it moved 😩"]),
+        slang("pawg", ["PAWG of the year no cap 🏆", "she white and THICK?? 😭", "bro found the rarest pokémon fr", "snow bunny got that donk 🐰",
+                       "pawg energy all day", "how she got all that and she white 😭😭", "cornbread fed fr 😭🌽", "white girl with a donk is crazy work",
+                       "bro hit the lottery 🎰", "she built different for real for real", "the pawg allegations are TRUE 😭"]),
+        slang("bbw", ["big girls do it better fr 😮‍💨", "BBW supremacy 🙌", "all that woman 😍", "soft and gorgeous", "more to love and he know it",
+                      "thick queens stay winning 👑", "plus size and fine as hell", "she carrying the whole timeline", "the softness 😩",
+                      "big & beautiful is an understatement"]),
+        slang("bbc", ["bro was blessed fr 😭", "she married UP fr", "now i see why she smiling like that 😭", "bro really said watch this 😭",
+                      "king behavior 👑", "she knew exactly what she signed up for 😭", "bro the main character fr", "certified big dog energy 🐕",
+                      "the confidence is crazy bro 😭", "he got her looking back like that 😭", "bro packing fr 😭"]),
+        slang("snowbunny", ["snow bunny season ❄️🐰", "bro got him a snow bunny fr", "she not playing about him 😭", "❄️🐰🔥",
+                            "snow bunny and she THICK?? 😭", "bro found the one fr"]),
+        slang("thick", ["she thick asl", "thick thick 😮‍💨", "thighs for days fr", "thicker than a snicker 😭", "bro wife is THICK thick",
+                        "them thighs could end me", "thickness got me weak 😩", "praying for a girl this thick 🙏", "slim thick perfection"]),
+        slang("curvy", ["curves on curves 😮‍💨", "that shape is crazy", "hourglass ain't even the word", "the waist to hip ratio 😭",
+                        "god took his time fr 🙏", "she shaped like a coke bottle"]),
+        slang("wife", ["wifey on another level 😭", "hubby you winning fr", "married life looking GOOD 😭", "put a ring on it and he WON 💍",
+                       "this why i'm getting married 😭", "wife material and then some", "bro wife is a whole 10", "she locked in fr ❤️"]),
+        slang("husband", ["hubby know what he doing 😏", "bro is HIM", "she lucky lucky", "protect him at all costs 😭",
+                          "husband of the year no cap", "he don't miss"]),
+        slang("couple", ["y'all nasty 😭❤️", "bonnie and clyde fr", "y'all can't keep y'all hands off each other 😭", "couple goals for real for real",
+                         "the chemistry is crazy work", "find you somebody who look at you like that", "y'all them ones"]),
+        slang("lingerie", ["the fit is DEADLY", "she wrapped up like a gift 🎁", "lace got me in a chokehold", "victoria's secret who?",
+                           "that set did NOT come to play", "who picked that out bc 🔥"]),
+        slang("shower", ["water bill hitting different 😭", "steam on 💦", "wet and wild ok 😮‍💨", "shower sesh go crazy",
+                         "y'all ran out of hot water fr 😭"]),
+        slang("morning", ["good morning to HIM 😭", "best alarm clock ever", "late to work for THIS 😭", "morning routine go crazy",
+                          "rise and grind type beat 😭"]),
+        slang("date night", ["date night was the appetizer 😭", "the after party go crazy", "dinner and a show fr", "she dressed up just to get undressed 😏"]),
+        slang("pov", ["this pov got me weak", "the angle is CRAZY", "felt like i was there 😭", "camera man deserve a raise 🎥", "pov: you won"]),
+        slang("dance", ["she got moves twin", "throw it back queen 🍑", "she twerking for the timeline 😭", "the rhythm is crazy",
+                        "she move like that?? 😭"]),
+        slang("tease", ["she teasing him crazy 😭", "the patience he got is insane", "she know what she doing 😏", "stop playing with us 😭",
+                        "the tease go crazy"]),
+        slang("romantic", ["this the love i want fr", "y'all really in love 🥹", "soft life fr", "romance ain't dead 😭"]),
+        slang("fit", ["gym paid off fr 💪", "abs and all that?? 😭", "fit couple goals", "the discipline shows twin"]),
+        slang("tattoos", ["tatted & fine is a deadly combo", "the ink go crazy", "tats on her look right 🔥"]),
+        slang("redhead", ["redheads hit different 🔥", "ginger and fine?? 😭", "that red hair got me"]),
+        slang("blonde", ["blonde bombshell fr 💛", "blondes really have more fun 😭", "golden girl"]),
+        slang("brunette", ["brunettes stay winning 🤎", "she brunette and BAD", "dark hair deadly vibes"]),
+        slang("bedroom", ["neighbors heard EVERYTHING 😭", "do not disturb sign ON 🚫", "the sheets never stood a chance", "headboard taking damage 😭"])
+    ]
+
+    static let builtIn: [CommentPack] = slangPacks + classic
 }
 
 extension LibraryStore {
@@ -190,7 +275,7 @@ extension LibraryStore {
     }
 
     func commentPool(_ p: Post) -> [String] {
-        Engagement.pool(for: (tags(of: p) + categories(of: p)).map(\.name), packs: commentPacks)
+        Engagement.pool(for: (tags(of: p) + categories(of: p)).map(\.name), packs: commentPacks, style: settings.commentStyle, explicit: settings.explicitMode)
     }
 
     func fakeComments(_ p: Post, limit: Int = 40) -> [Engagement.FakeComment] {

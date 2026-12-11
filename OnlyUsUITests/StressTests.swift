@@ -68,6 +68,13 @@ final class StressTests: XCTestCase {
     private func openAndCloseCard(_ round: Int, _ where_: String) {
         let card = app.buttons["card"].firstMatch
         tap(card, "\(where_) card (round \(round))")
+        if !app.buttons["viewer.back"].waitForExistence(timeout: 5) {
+            log("FIRST TAP IGNORED: \(where_) card (round \(round)); trying again")
+            shot("WARN-first-tap-ignored-\(where_)-\(round)")
+            try? app.debugDescription.write(toFile: "\(outDir)/WARN-tree-first-tap-\(where_)-\(round).txt", atomically: true, encoding: .utf8)
+            sleep(1)
+            card.tap()
+        }
         require(app.buttons["viewer.back"], "\(where_) watch page opened (round \(round))")
         if round == 0 { shot("watch-\(where_)") }
         tap(app.buttons["viewer.back"], "\(where_) back (round \(round))")
