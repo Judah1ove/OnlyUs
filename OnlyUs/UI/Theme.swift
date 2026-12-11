@@ -138,6 +138,7 @@ struct CategorySelector: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("category.\(label)")
+                    .accessibilityAddTraits(selection == i ? .isSelected : [])
                 }
             }
             .padding(.horizontal, 12)

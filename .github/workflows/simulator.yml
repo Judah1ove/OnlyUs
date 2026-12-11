@@ -78,7 +78,7 @@ jobs:
           status=$?
           mkdir -p screens/uitest
           grep -E "\[UITEST\]|error:|Test Case|Executed|FAIL|Not responding|Not hittable|BUILD|TEST (SUCCEEDED|FAILED)" uitest.log | head -300 > screens/uitest-summary.txt
-          cp /tmp/ou-uitest/*.png screens/uitest/ 2>/dev/null || true
+          cp /tmp/ou-uitest/* screens/uitest/ 2>/dev/null || true
           xcrun xcresulttool export attachments --path uitest.xcresult --output-path screens/uitest/attachments > /dev/null 2>&1 || true
           echo "exit status $status" >> screens/uitest-summary.txt
           tail -40 screens/uitest-summary.txt

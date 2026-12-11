@@ -31,6 +31,7 @@ final class StressTests: XCTestCase {
     private func require(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 6) {
         if !element.waitForExistence(timeout: timeout) {
             shot("FAIL-\(what)")
+            try? app.debugDescription.write(toFile: "\(outDir)/FAIL-tree-\(what).txt", atomically: true, encoding: .utf8)
             XCTFail("Not responding: \(what)")
         }
     }
@@ -41,10 +42,27 @@ final class StressTests: XCTestCase {
         let deadline = Date().addingTimeInterval(6)
         while !element.isHittable && Date() < deadline { usleep(150_000) }
         if !element.isHittable {
-            shot("FAIL-not-hittable-\(what)")
-            XCTFail("Not hittable: \(what)")
+            // Record what covers it, then tap its position anyway; the checks that follow
+            // show whether the app really ignored the tap.
+            shot("WARN-not-hittable-\(what)")
+            try? app.debugDescription.write(toFile: "\(outDir)/WARN-tree-\(what).txt", atomically: true, encoding: .utf8)
+            log("not hittable: \(what)")
+            element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            return
         }
         element.tap()
+    }
+
+    private func selectCategory(_ name: String, _ round: Int) {
+        let b = app.buttons["category.\(name)"]
+        tap(b, "category \(name) (round \(round))")
+        let deadline = Date().addingTimeInterval(4)
+        while !b.isSelected && Date() < deadline { usleep(150_000) }
+        if !b.isSelected {
+            shot("FAIL-category-not-selected-\(name)-\(round)")
+            try? app.debugDescription.write(toFile: "\(outDir)/FAIL-tree-category-\(name).txt", atomically: true, encoding: .utf8)
+            XCTFail("Category \(name) did not respond (round \(round))")
+        }
     }
 
     private func openAndCloseCard(_ round: Int, _ where_: String) {
@@ -61,10 +79,10 @@ final class StressTests: XCTestCase {
         for round in 0..<6 {
             log("round \(round)")
             for section in ["Home", "Discover", "Videos", "Photos"] {
-                tap(app.buttons["category.\(section)"], "category \(section) (round \(round))")
+                selectCategory(section, round)
                 openAndCloseCard(round, section)
             }
-            tap(app.buttons["category.Home"], "category Home again (round \(round))")
+            selectCategory("Home", round)
 
             // Comments sheet open and close.
             tap(app.buttons["card.comments"].firstMatch, "card comments (round \(round))")
