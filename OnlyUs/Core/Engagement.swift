@@ -65,9 +65,11 @@ enum Engagement {
         return randomUser(&r)
     }
 
-    /// Comment texts that fit a post: from the enabled packs (in the chosen comment style)
-    /// whose tag matches one of the post's tags or categories, otherwise the general pool.
-    static func pool(for tagNames: [String], packs: [CommentPack], style: CommentStyle, explicit: Bool) -> [String] {
+    struct Pool { var tagged: [String]; var general: [String] }
+
+    /// Comments that fit a post: from the enabled packs (in the chosen comment style) whose
+    /// tag matches one of the post's tags or categories, plus general reactions.
+    static func pool(for tagNames: [String], packs: [CommentPack], style: CommentStyle, explicit: Bool) -> Pool {
         let names = Set(tagNames.map { normalize($0) })
         func fits(_ p: CommentPack) -> Bool {
             guard let st = p.style else { return true }
@@ -75,47 +77,62 @@ enum Engagement {
             return style == .mix || st == style.rawValue
         }
         let candidates = packs.filter { $0.enabled && fits($0) && names.contains(normalize($0.tag)) }
-        // In Explicit mode, explicit packs lead whenever one matches.
-        let explicitMatches = candidates.filter { $0.style == "explicit" }.flatMap(\.comments)
-        let matched = (explicitMatches + explicitMatches + candidates.flatMap(\.comments))
-            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        // In Explicit mode, explicit packs come first whenever one matches.
+        let ordered = candidates.filter { $0.style == "explicit" } + candidates.filter { $0.style != "explicit" }
         let base: [String]
         switch style {
         case .slang: base = generalSlang
         case .classic: base = general
         case .mix: base = generalSlang + general
         }
-        if matched.isEmpty { return base }
-        // Mostly matching comments, with a few general reactions mixed in.
-        return matched + matched + Array(base.prefix(max(4, matched.count / 3)))
+        return Pool(tagged: unique(ordered.flatMap(\.comments)), general: unique(base))
+    }
+
+    private static func unique(_ list: [String]) -> [String] {
+        var seen = Set<String>()
+        return list.map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+    }
+
+    /// A readable sample of the simulated comments (not the full total). No comment text and
+    /// no username appears twice on the same post. When tags match, most comments come from
+    /// those tags' packs and they rank at the top.
+    static func comments(_ post: Post, pool: Pool, likeOverrides: [String: Int], hidden: Set<String>, limit: Int = 40) -> [FakeComment] {
+        var r = rng(post, 0xFACE ^ stableSeed((pool.tagged + pool.general).joined(separator: "|")))
+        let tagged = pool.tagged.shuffled(using: &r)
+        let general = pool.general.shuffled(using: &r)
+        let wanted = min(limit, generatedCommentTotal(post))
+        let tagShare = tagged.isEmpty ? 0 : min(tagged.count, max(wanted * 3 / 4, min(wanted, tagged.count)))
+        let picksT = Array(tagged.prefix(tagShare))
+        let picksG = Array(general.prefix(max(0, wanted - picksT.count)))
+        // Two tag comments, then a general one, and so on, so tag comments lead.
+        var texts: [String] = []
+        var ti = 0, gi = 0
+        while ti < picksT.count || gi < picksG.count {
+            for _ in 0..<2 where ti < picksT.count { texts.append(picksT[ti]); ti += 1 }
+            if gi < picksG.count { texts.append(picksG[gi]); gi += 1 }
+        }
+        let span = max(60, Date().timeIntervalSince(post.createdAt))
+        var usedUsers = Set<String>()
+        var out: [FakeComment] = []
+        for (i, text) in texts.enumerated() {
+            var (user, color) = randomUser(&r)
+            var tries = 0
+            while usedUsers.contains(user) && tries < 20 { (user, color) = randomUser(&r); tries += 1 }
+            usedUsers.insert(user)
+            let age = span * pow(Double.random(in: 0..<1, using: &r), 2)
+            let likeBase = Double(likes(post)) / Double(6 + i * 5)
+            let generated = Int(likeBase * Double.random(in: 0.35...1.1, using: &r))
+            let id = "\(post.id)-\(i)"
+            guard !hidden.contains(id) else { continue }
+            out.append(FakeComment(id: id, user: user, colorIndex: color, text: text,
+                                   date: Date().addingTimeInterval(-age), likes: likeOverrides[id] ?? generated))
+        }
+        return out.sorted { $0.likes > $1.likes }
     }
 
     static func normalize(_ s: String) -> String {
         s.lowercased().filter { $0.isLetter || $0.isNumber }
-    }
-
-    /// A readable sample of the simulated comments (not the full total).
-    static func comments(_ post: Post, pool texts: [String], likeOverrides: [String: Int], hidden: Set<String>, limit: Int = 40) -> [FakeComment] {
-        guard !texts.isEmpty else { return [] }
-        var r = rng(post, 0xFACE ^ stableSeed(texts.joined(separator: "|")))
-        let count = min(limit, generatedCommentTotal(post))
-        let span = max(60, Date().timeIntervalSince(post.createdAt))
-        var used = Set<Int>()
-        var out: [FakeComment] = []
-        for i in 0..<count {
-            var t = Int.random(in: 0..<texts.count, using: &r)
-            if used.count < texts.count { while used.contains(t) { t = (t + 1) % texts.count } }
-            used.insert(t)
-            let (user, color) = randomUser(&r)
-            let age = span * pow(Double.random(in: 0..<1, using: &r), 2)
-            let likeBase = Double(likes(post)) / Double(8 + i * 6)
-            let generated = Int(likeBase * Double.random(in: 0.05...1.2, using: &r))
-            let id = "\(post.id)-\(i)"
-            guard !hidden.contains(id) else { continue }
-            out.append(FakeComment(id: id, user: user, colorIndex: color, text: texts[t],
-                                   date: Date().addingTimeInterval(-age), likes: likeOverrides[id] ?? generated))
-        }
-        return out.sorted { $0.likes > $1.likes }
     }
 
     static let users = [
@@ -132,18 +149,34 @@ enum Engagement {
         "slimthick.ty", "jus.chillin.j", "kashmoney23", "prettyprincess.b", "coldest.kev", "baddie.bre"
     ]
 
+    /// General reactions for any video, used alongside tag comments (and alone when no tag matches).
     static let generalSlang = [
-        "nah this crazy 😭", "who let her be this fine", "the way i ran this back 5 times 😭", "LMAOO not at 2am",
-        "she ate fr", "this the content i be needing", "twin you outdid yourself 😭🔥", "y'all wildin 😭",
-        "say less 🔥", "bro got the cheat codes", "i need a wife like this ong", "WHY is this on my feed rn 😭",
-        "ain't no way 😭", "this hard asl", "i'm screaming 😭😭", "no thoughts just 🔥", "you a lucky man fr fr",
-        "she bad bad", "bro posted this like we wasn't gon notice 😭", "real ones know", "highkey obsessed",
-        "this should be illegal 😭", "need part 2 like YESTERDAY", "on GOD 😭🔥", "who gave y'all permission 😭",
-        "the energy is immaculate", "bro is NOT single and it shows 😭", "not me watching this at work 💀",
-        "she know she fine 😮‍💨", "this type of love tho", "ong this my favorite page", "bookmarked for research purposes 🤓",
-        "the replay button getting abused rn 😭", "ok i see you 👀", "y'all really be outside 😭", "certified W",
-        "sheesh 🥶", "bro living my dream", "i'm weak 😭", "ts hard fr", "lowkey goals highkey jealous",
-        "drop the routine 😭", "it's the ___ for me 😭", "she him 😭", "no bc why is this so good"
+        "this video fire 🔥", "i love this 😍", "must be nice 🙄", "i need me something like this 😮‍💨",
+        "nah this crazy 😭", "who let her be this fine 😩", "the way i ran this back 5 times 😭", "LMAOO not at 2am 💀",
+        "she ate fr 🍽️", "this the content i be needing 🙏", "twin you outdid yourself 😭🔥", "y'all wildin 😭",
+        "say less 🔥", "bro got the cheat codes 🎮", "i need a wife like this ong 💍", "WHY is this on my feed rn 😭",
+        "ain't no way 😳", "this hard asl 🔥", "i'm screaming 😭😭", "no thoughts just 🔥", "you a lucky man fr fr 🍀",
+        "she bad bad 😍", "bro posted this like we wasn't gon notice 😭", "real ones know 🤞", "highkey obsessed 🫠",
+        "this should be illegal 🚨", "need part 2 like YESTERDAY ⏰", "on GOD 😭🔥", "who gave y'all permission 😭",
+        "the energy is immaculate ✨", "not me watching this at work 💀", "she know she fine 😮‍💨", "this type of love tho 🥹",
+        "ong this my favorite page 💯", "bookmarked for research purposes 🤓", "the replay button getting abused rn 🔁",
+        "ok i see you 👀", "y'all really be outside 😭", "certified W 🏆", "sheesh 🥶", "bro living my dream 😩",
+        "i'm weak 😭", "ts hard fr 🔥", "lowkey goals highkey jealous 😒", "no bc why is this so good 😭",
+        "must be nice having somebody like that 🙄", "i'm tired of being single bro 😭", "y'all made me text my ex 💀",
+        "the way my jaw dropped 😮", "i felt this one 😩", "somebody come get y'all 😭", "this got me feeling some type of way 🫣",
+        "now that's what i'm talking about 💯", "W post W couple 🏆", "y'all keep doing this to me 😩", "ok who's cutting onions 🥹",
+        "bro won at life 🏅", "i could never 😭", "pause… nah this crazy 😭", "the vibes tho 🌙", "this is my roman empire 🏛️",
+        "y'all ate this up 🍽️🔥", "not the whole timeline seeing this 😭", "her? HIM? both 😭", "y'all in love for real 💕",
+        "chemistry off the charts 🧪", "y'all locked in 🔒", "y'all eating and leaving no crumbs 🍽️", "my screen got hot 🥵",
+        "who else came back for this 🙋", "i'm not even mad i'm impressed 👏", "this the one 💯", "rate this a 10/10 no cap",
+        "that's my type of energy ⚡", "the camera work tho 🎥", "can't believe this free 😭", "my phone almost slipped 📱💀",
+        "y'all making it look easy 😮‍💨", "i'm in love with y'all love 🥰", "something about this one 😩", "goals goals goals 🎯",
+        "bro said watch this 😭", "a whole movie 🎬", "the confidence 😮‍💨", "y'all don't miss 🎯", "this is art fr 🖼️",
+        "can't stop watching 👀", "fine as hell 🔥", "this got me blushing 😳", "ok y'all win 🏳️", "i'm saving this 📌",
+        "my FYP is blessed today 🙏", "they don't make love like this no more 💔", "lucky lucky lucky 🍀", "this a whole mood 🌙",
+        "can i have what they having 🙄", "y'all doing too much and i love it 😭", "the passion tho ❤️‍🔥",
+        "who taught y'all this 😭", "best thing i seen all day 🔥", "y'all built for each other 🧩", "i'd never leave the house 🏠",
+        "it's giving everything 💅", "major W 🏆", "i'm deceased 💀", "this hit different at night 🌃", "y'all crazy for this 😭🔥"
     ]
 
     static let general = [
@@ -260,7 +293,15 @@ enum CommentPacks {
         slang("bedroom", ["neighbors heard EVERYTHING 😭", "do not disturb sign ON 🚫", "the sheets never stood a chance", "headboard taking damage 😭"])
     ]
 
-    static let builtIn: [CommentPack] = slangPacks + classic
+    /// 18+ tags, ready for your own comments (Comment packs → tap a tag, or Paste packs from text).
+    static let explicitTags = ["backshots", "blowjob", "doggy", "cowgirl", "reverse cowgirl", "missionary", "riding",
+                               "standing", "spooning", "69", "quickie", "sloppy", "facial", "creampie", "toys", "roleplay"]
+
+    static let explicitPacks: [CommentPack] = explicitTags.map {
+        CommentPack(id: "explicit-" + Engagement.normalize($0), tag: $0, comments: [], style: "explicit")
+    }
+
+    static let builtIn: [CommentPack] = slangPacks + classic + explicitPacks
 }
 
 extension LibraryStore {
@@ -274,7 +315,7 @@ extension LibraryStore {
         return p.commentTotal ?? (commentCount(p.id) + Engagement.generatedCommentTotal(p))
     }
 
-    func commentPool(_ p: Post) -> [String] {
+    func commentPool(_ p: Post) -> Engagement.Pool {
         Engagement.pool(for: (tags(of: p) + categories(of: p)).map(\.name), packs: commentPacks, style: settings.commentStyle, explicit: settings.explicitMode)
     }
 

@@ -1,3 +1,7 @@
-- Every GitHub release now lists what changed in that build (this list).
-- Settings → About shows the version and build number, so you can tell which build is installed.
-- Includes everything from build 12: the freeze fix, the 18+ button, slang comment packs and Paste packs from text.
+- Comments never repeat on a post (no repeated text and no repeated usernames).
+- Tag comments come first: when a post's tags match a comment pack, most of its comments come from that pack and they rank at the top.
+- A much bigger list of general comments for any video ("this video fire 🔥", "i love this 😍", "must be nice 🙄", "i need me something like this 😮‍💨" and 100+ more).
+- "Continue watching" is now its own tab next to Home, Discover, Videos and Photos.
+- New option to hide tags in Vertical (Settings → Vertical → Show tags on videos, or the "…" menu in Vertical). Hidden tags stay on the post and still pick its comments.
+- 18+ mode moved from the Home header into Settings → Appearance (it still asks you to confirm).
+- 18+ tags added, ready for your own comments: backshots, blowjob, doggy, cowgirl, reverse cowgirl, missionary, riding, standing, spooning, 69, quickie, sloppy, facial, creampie, toys, roleplay. Fill them in Settings → Comment packs, or all at once with "Paste packs from text".

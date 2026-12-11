@@ -434,7 +434,7 @@ private struct FeedPage<Header: View>: View {
                     Text("u/\(s.atHandle.dropFirst())").font(.system(size: 14, weight: .semibold))
                     Text("· \(Format.relative(post.createdAt))").font(.system(size: 13)).foregroundStyle(.white.opacity(0.7))
                 }
-                if !post.title.isEmpty || !store.tags(of: post).isEmpty {
+                if !post.title.isEmpty || (s.verticalShowTags && !store.tags(of: post).isEmpty) {
                     captionText(post, size: 16).lineLimit(3)
                 }
                 HStack(spacing: 12) {
@@ -506,7 +506,7 @@ private struct FeedPage<Header: View>: View {
 
     private func captionText(_ post: Post, size: CGFloat) -> Text {
         let s = store.settings
-        let tags = store.tags(of: post).map { "#\($0.name)" }.joined(separator: " ")
+        let tags = s.verticalShowTags ? store.tags(of: post).map { "#\($0.name)" }.joined(separator: " ") : ""
         var t = Text(s.showTitles ? post.title : "").font(.system(size: size))
         if !tags.isEmpty {
             t = t + Text((s.showTitles && !post.title.isEmpty ? " " : "") + tags).font(.system(size: size, weight: .semibold)).foregroundColor(accent)
@@ -603,6 +603,9 @@ private struct FeedOptionsSheet: View {
                         Chip(text: s == 1 ? "1×" : "\(String(format: "%g", s))×", selected: player.rate == s) { player.setRate(s) }
                     }
                 }
+                Toggle("Show tags on videos", isOn: Binding(get: { store.settings.verticalShowTags },
+                                                            set: { v in store.updateSettings { $0.verticalShowTags = v } }))
+                    .font(.subheadline.weight(.semibold))
                 HStack(spacing: 10) {
                     option(fill ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", fill ? "Fit" : "Fill") { fill.toggle() }
                     option("repeat", player.looping ? "Loop on" : "Loop off", on: player.looping) { player.setLooping(!player.looping) }

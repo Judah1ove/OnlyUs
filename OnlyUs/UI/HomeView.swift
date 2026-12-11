@@ -5,9 +5,8 @@ struct HomeView: View {
     @EnvironmentObject private var nav: AppNav
     @State private var sort: SortMode = .recent
     @State private var discoverSeed = UInt64.random(in: 1...UInt64.max)
-    @State private var confirmExplicit = false
 
-    private let sections = ["Home", "Discover", "Videos", "Photos"]
+    private let sections = ["Home", "Discover", "Videos", "Photos", "Continue watching"]
 
     var body: some View {
         ZStack {
@@ -28,29 +27,12 @@ struct HomeView: View {
             }
             .refreshable { discoverSeed = UInt64.random(in: 1...UInt64.max) }
         }
-        .alert("Turn on Explicit mode?", isPresented: $confirmExplicit) {
-            Button("Cancel", role: .cancel) {}
-            Button("OK") { store.updateSettings { $0.explicitMode = true } }
-        } message: {
-            Text("Explicit mode switches tags and random comments to your explicit comment packs. Make sure only the two of you can see this screen.")
-        }
     }
 
     private var header: some View {
         HStack {
             Wordmark()
             Spacer()
-            Button {
-                if store.settings.explicitMode { store.updateSettings { $0.explicitMode = false } } else { confirmExplicit = true }
-            } label: {
-                Text("18+").font(.system(size: 13, weight: .heavy))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 10).frame(height: 32)
-                    .background(Capsule().fill(store.settings.explicitMode ? Theme.accent(store.settings.accentHex) : Color.white.opacity(0.1)))
-                    .overlay(Capsule().strokeBorder(.white.opacity(0.15), lineWidth: 0.75))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(store.settings.explicitMode ? "Explicit mode on" : "Explicit mode off")
             GlassIconButton(systemImage: "plus", size: 40) { nav.showAdd = true }
                 .accessibilityLabel("Add media")
             GlassIconButton(systemImage: "magnifyingglass", size: 40) { nav.push(.search) }
@@ -65,20 +47,6 @@ struct HomeView: View {
         let trending = Discovery.trendingIds(posts)
         switch nav.homeSection {
         case 0:
-            let cont = Discovery.continueWatching(posts)
-            if !cont.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionTitle(text: "Continue watching").padding(.horizontal, 16)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
-                            ForEach(cont.prefix(12)) { p in
-                                CompactCard(post: p) { open(p) }.frame(width: 220)
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                    }
-                }
-            }
             let collections = store.doc.collections.filter { c in posts.contains { $0.collectionIds.contains(c.id) } }
             if !collections.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -102,6 +70,13 @@ struct HomeView: View {
                 EmptyStateView(title: "No videos yet", message: "Videos you add will show up here.")
             } else {
                 PostFeed(posts: Discovery.sort(videos, sort, seed: store.sessionSeed), trending: trending, open: open)
+            }
+        case 4:
+            let cont = Discovery.continueWatching(posts)
+            if cont.isEmpty {
+                EmptyStateView(title: "Nothing in progress", message: "Videos you start and don't finish show up here, so you can pick up where you left off.")
+            } else {
+                PostFeed(posts: cont, open: open)
             }
         default:
             let photos = posts.filter { !$0.hasVideo }

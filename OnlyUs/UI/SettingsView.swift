@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(\.accent) private var accent
     @State private var pinMode: PinSheet.Mode?
     @State private var confirm: ResetAction?
+    @State private var confirmExplicit = false
 
     enum ResetAction: String, Identifiable {
         case history, views, playback, likes, comments
@@ -45,6 +46,12 @@ struct SettingsView: View {
         }
         .sheet(item: Binding(get: { pinMode.map(PinModeBox.init) }, set: { pinMode = $0?.mode })) { box in
             PinSheet(mode: box.mode) { _ in }
+        }
+        .alert("Turn on 18+ mode?", isPresented: $confirmExplicit) {
+            Button("Cancel", role: .cancel) {}
+            Button("OK") { store.updateSettings { $0.explicitMode = true } }
+        } message: {
+            Text("18+ mode switches tags and random comments to your 18+ comment packs.")
         }
         .confirmationDialog(confirm?.title ?? "", isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }), titleVisibility: .visible) {
             Button("Confirm", role: .destructive) {
@@ -94,7 +101,9 @@ struct SettingsView: View {
                 Text("Small (grid)").tag(CardSize.small)
             }
             Toggle("Simulated likes & comments", isOn: bind(\.simulatedEngagement))
-            Toggle("Explicit mode (18+)", isOn: bind(\.explicitMode))
+            Toggle("18+ mode", isOn: Binding(get: { store.settings.explicitMode }, set: { v in
+                if v { confirmExplicit = true } else { store.updateSettings { $0.explicitMode = false } }
+            }))
             Picker("Comment style", selection: bind(\.commentStyle)) {
                 ForEach(CommentStyle.allCases, id: \.self) { Text($0.title).tag($0) }
             }
@@ -135,7 +144,7 @@ struct SettingsView: View {
     }
 
     private var vertical: some View {
-        Section("Vertical") {
+        Section {
             Picker("Style", selection: bind(\.verticalStyle)) {
                 ForEach(VerticalStyle.allCases, id: \.self) { Text($0.title).tag($0) }
             }
@@ -144,6 +153,11 @@ struct SettingsView: View {
                 Text("Latest").tag(FeedOrder.latest)
             }
             Toggle("Show info panel", isOn: bind(\.feedShowInfo))
+            Toggle("Show tags on videos", isOn: bind(\.verticalShowTags))
+        } header: {
+            Text("Vertical")
+        } footer: {
+            Text("Hidden tags stay on the post and still choose its comments; they just aren't shown in Vertical.")
         }
         .listRowBackground(Color.white.opacity(0.06))
     }
