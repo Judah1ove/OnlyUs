@@ -294,6 +294,9 @@ struct EditorView: View {
     @State private var removeTarget: MediaItem?
     @State private var confirmDelete = false
     @State private var framePickerItem: MediaItem?
+    @State private var likesText = ""
+    @State private var viewsText = ""
+    @State private var commentsText = ""
 
     var body: some View {
         ZStack {
@@ -318,6 +321,9 @@ struct EditorView: View {
             edit = LibraryStore.PostEdit(title: p.title, description: p.description,
                                          tags: store.tags(of: p).map(\.name), categories: store.categories(of: p).map(\.name),
                                          collectionIds: Set(p.collectionIds), liked: p.liked, order: p.items.map(\.id))
+            likesText = p.likeCount.map(String.init) ?? ""
+            viewsText = p.viewOverride.map(String.init) ?? ""
+            commentsText = p.commentTotal.map(String.init) ?? ""
         }
         .onChange(of: addItems) { items in
             guard !items.isEmpty else { return }
@@ -412,6 +418,20 @@ struct EditorView: View {
             }
             .listRowBackground(Color.white.opacity(0.06))
 
+            Section {
+                numberField("Likes", $likesText, placeholder: Engagement.likes(withoutOverrides(post)))
+                numberField("Views", $viewsText, placeholder: Engagement.views(withoutOverrides(post)))
+                numberField("Comments", $commentsText, placeholder: store.commentCount(post.id) + Engagement.generatedCommentTotal(withoutOverrides(post)))
+                if !(likesText.isEmpty && viewsText.isEmpty && commentsText.isEmpty) {
+                    Button("Use random numbers") { likesText = ""; viewsText = ""; commentsText = "" }
+                }
+            } header: {
+                Text("Engagement")
+            } footer: {
+                Text("Type your own numbers, or leave a field empty to use the random one shown in grey. Comment texts follow this post's tags; see Settings → Comment packs.")
+            }
+            .listRowBackground(Color.white.opacity(0.06))
+
             Section("Collections") {
                 if store.doc.collections.isEmpty {
                     Text("No collections yet. Create one from your profile.").foregroundStyle(Theme.dim)
@@ -472,8 +492,29 @@ struct EditorView: View {
         .scrollContentBackground(.hidden)
     }
 
+    private func withoutOverrides(_ p: Post) -> Post {
+        var c = p
+        c.likeCount = nil
+        c.viewOverride = nil
+        c.commentTotal = nil
+        return c
+    }
+
+    private func numberField(_ title: String, _ text: Binding<String>, placeholder: Int) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            TextField(Format.count(placeholder), text: text)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 140)
+        }
+    }
+
     private func save() {
         guard let e = edit else { return }
+        func num(_ s: String) -> Int? { let d = s.filter(\.isNumber); return d.isEmpty ? nil : Int(d) }
+        store.setEngagement(postId, likes: num(likesText), views: num(viewsText), comments: num(commentsText))
         store.savePost(postId, e)
         store.notify("Saved")
         dismiss()

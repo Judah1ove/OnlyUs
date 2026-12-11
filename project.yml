@@ -43,11 +43,27 @@ targets:
         ENABLE_PREVIEWS: NO
         SWIFT_STRICT_CONCURRENCY: minimal
         DEBUG_INFORMATION_FORMAT: dwarf
+  OnlyUsUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: OnlyUsUITests
+    dependencies:
+      - target: OnlyUs
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.onlyus.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: OnlyUs
+        TARGETED_DEVICE_FAMILY: "1"
 schemes:
   OnlyUs:
     build:
       targets:
         OnlyUs: all
+    test:
+      targets:
+        - OnlyUsUITests
     run:
       config: Debug
     archive:

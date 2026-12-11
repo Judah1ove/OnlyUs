@@ -1,0 +1,123 @@
+import XCTest
+
+/// Taps through the app over and over and fails if any tap stops responding.
+/// Runs on the simulator in CI with the sample media in ci/media.
+final class StressTests: XCTestCase {
+    private var app: XCUIApplication!
+    private let outDir = "/tmp/ou-uitest"
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+        let media = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("ci/media").path
+        app = XCUIApplication()
+        app.launchArguments = ["-ouSeed", media]
+        app.launch()
+        XCTAssertTrue(app.buttons["card"].firstMatch.waitForExistence(timeout: 60), "Home never showed a card")
+    }
+
+    private func log(_ s: String) { print("[UITEST] \(s)") }
+
+    private func shot(_ name: String) {
+        let png = XCUIScreen.main.screenshot().pngRepresentation
+        try? png.write(to: URL(fileURLWithPath: "\(outDir)/\(name).png"))
+        let a = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+        a.name = name
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
+    private func require(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 6) {
+        if !element.waitForExistence(timeout: timeout) {
+            shot("FAIL-\(what)")
+            XCTFail("Not responding: \(what)")
+        }
+    }
+
+    private func tap(_ element: XCUIElement, _ what: String) {
+        require(element, what)
+        if !element.isHittable {
+            shot("FAIL-not-hittable-\(what)")
+            XCTFail("Not hittable: \(what)")
+        }
+        element.tap()
+    }
+
+    private func openAndCloseCard(_ round: Int, _ where_: String) {
+        let card = app.buttons["card"].firstMatch
+        tap(card, "\(where_) card (round \(round))")
+        require(app.buttons["viewer.back"], "\(where_) watch page opened (round \(round))")
+        if round == 0 { shot("watch-\(where_)") }
+        tap(app.buttons["viewer.back"], "\(where_) back (round \(round))")
+        require(app.buttons["card"].firstMatch, "\(where_) back on list (round \(round))")
+    }
+
+    func testStressNavigation() throws {
+        shot("home")
+        for round in 0..<6 {
+            log("round \(round)")
+            for section in ["Home", "Discover", "Videos", "Photos"] {
+                tap(app.buttons["category.\(section)"], "category \(section) (round \(round))")
+                openAndCloseCard(round, section)
+            }
+            tap(app.buttons["category.Home"], "category Home again (round \(round))")
+
+            // Comments sheet open and close.
+            tap(app.buttons["card.comments"].firstMatch, "card comments (round \(round))")
+            require(app.textFields["comments.field"], "comments sheet (round \(round))")
+            if round == 0 { shot("comments") }
+            tap(app.buttons["comments.close"], "comments close (round \(round))")
+
+            // More menu open and cancel.
+            tap(app.buttons["card.more"].firstMatch, "card more (round \(round))")
+            let cancel = app.buttons["Cancel"]
+            if cancel.waitForExistence(timeout: 4) { cancel.tap() } else { app.tap() }
+
+            // Vertical: swipe around, tap, come back.
+            tap(app.buttons["tab.vertical"], "tab vertical (round \(round))")
+            let page = app.otherElements["feed.video"].firstMatch
+            sleep(2)
+            if round == 0 { shot("vertical-x") }
+            app.swipeUp()
+            sleep(1)
+            app.swipeDown()
+            sleep(1)
+            app.tap()  // X style: show controls
+            sleep(1)
+            if round == 0 { shot("vertical-x-controls") }
+            _ = page
+            if !app.buttons["tab.home"].isHittable { app.tap(); sleep(1) }
+            tap(app.buttons["tab.home"], "tab home from vertical (round \(round))")
+
+            // Profile and a post from the grid.
+            tap(app.buttons["tab.profile"], "tab profile (round \(round))")
+            let compact = app.buttons["compactCard"].firstMatch
+            if compact.waitForExistence(timeout: 4) {
+                app.swipeUp()
+                if compact.isHittable {
+                    compact.tap()
+                    require(app.buttons["viewer.back"], "profile post opened (round \(round))")
+                    app.buttons["viewer.back"].tap()
+                }
+            }
+            tap(app.buttons["tab.home"], "tab home (round \(round))")
+            require(app.buttons["card"].firstMatch, "home after profile (round \(round))")
+        }
+        shot("end")
+    }
+
+    func testVerticalStyles() throws {
+        tap(app.buttons["tab.vertical"], "tab vertical")
+        sleep(2)
+        for style in ["TT style", "Reddit style", "X style"] {
+            app.tap()
+            sleep(1)
+            tap(app.buttons["feed.options"].firstMatch, "options for \(style)")
+            tap(app.buttons[style].firstMatch, "style chip \(style)")
+            app.swipeDown(velocity: .fast)
+            sleep(2)
+            shot("style-\(style.replacingOccurrences(of: " ", with: "-"))")
+        }
+    }
+}

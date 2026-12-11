@@ -94,6 +94,8 @@ struct SettingsView: View {
                 Text("Small (grid)").tag(CardSize.small)
             }
             Toggle("Simulated likes & comments", isOn: bind(\.simulatedEngagement))
+            Button { nav.push(.commentPacks) } label: { Label("Comment packs", systemImage: "text.bubble") }
+                .foregroundStyle(.white)
             Toggle("Show titles", isOn: bind(\.showTitles))
             Toggle("Show view counts", isOn: bind(\.showViewCounts))
             Toggle("Show comment counts", isOn: bind(\.showInteractionCounts))
@@ -130,6 +132,9 @@ struct SettingsView: View {
 
     private var vertical: some View {
         Section("Vertical") {
+            Picker("Style", selection: bind(\.verticalStyle)) {
+                ForEach(VerticalStyle.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
             Picker("Order", selection: bind(\.feedOrder)) {
                 Text("For you").tag(FeedOrder.forYou)
                 Text("Latest").tag(FeedOrder.latest)

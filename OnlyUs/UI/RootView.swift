@@ -4,6 +4,9 @@ import UniformTypeIdentifiers
 
 enum Tab: Hashable { case home, vertical, profile }
 
+struct PostRef: Identifiable, Hashable { let id: String }
+struct PostRefs: Identifiable { let id = UUID(); let ids: [String] }
+
 enum Route: Hashable {
     case viewer(String)
     case feed(title: String, ids: [String], start: String)
@@ -21,6 +24,7 @@ enum Route: Hashable {
     case collectionManager
     case storage
     case privacyInfo
+    case commentPacks
 }
 
 /// App-wide navigation and chrome state.
@@ -34,6 +38,16 @@ final class AppNav: ObservableObject {
     @Published var showAdd = false
     @Published var showPhotoPicker = false
     @Published var showFileImporter = false
+    // One place presents post sheets and menus for the whole app, so no card or page
+    // carries its own presentation state.
+    @Published var commentsFor: PostRef?
+    @Published var collectionsFor: PostRefs?
+    @Published var actionsFor: PostRef?
+    @Published var deleteFor: PostRef?
+
+    func showComments(_ id: String) { commentsFor = PostRef(id: id) }
+    func showCollections(_ ids: [String]) { collectionsFor = PostRefs(ids: ids) }
+    func showActions(_ id: String) { actionsFor = PostRef(id: id) }
 
     func push(_ r: Route) {
         switch tab {
@@ -162,6 +176,15 @@ struct RootView: View {
     }
 
     @ViewBuilder private var tabs: some View {
+        tabStacks
+            .sheet(item: $nav.commentsFor) { ref in CommentsSheet(postId: ref.id) }
+            .background(
+                Color.clear.sheet(item: $nav.collectionsFor) { refs in CollectionPickerSheet(postIds: refs.ids) }
+            )
+            .background(PostActionsHost(nav: nav))
+    }
+
+    @ViewBuilder private var tabStacks: some View {
         ZStack {
             NavigationStack(path: $nav.homePath) {
                 HomeView().routes()
@@ -208,6 +231,7 @@ extension View {
                     case .collectionManager: CollectionManagerView()
                     case .storage: StorageView()
                     case .privacyInfo: PrivacyInfoView()
+                    case .commentPacks: CommentPacksView()
                     }
                 }
                 .toolbar(.hidden, for: .navigationBar)
@@ -234,6 +258,7 @@ struct GlassNavBar: View {
             .buttonStyle(.plain)
             .foregroundStyle(.white.opacity(0.75))
             .accessibilityLabel("Add media")
+            .accessibilityIdentifier("tab.add")
             slot(.profile, "Profile") {
                 let v = store.settings.avatarVersion
                 if v > 0 {
@@ -272,6 +297,7 @@ struct GlassNavBar: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+        .accessibilityIdentifier("tab.\(label.lowercased())")
     }
 }
 
@@ -383,5 +409,42 @@ struct PrivacyCover: View {
                 }
             }
         }
+    }
+}
+
+/// The "…" menu and delete confirmation for any post, presented once for the whole app.
+struct PostActionsHost: View {
+    @ObservedObject var nav: AppNav
+    @EnvironmentObject private var store: LibraryStore
+
+    var body: some View {
+        let post = nav.actionsFor.flatMap { store.post($0.id) }
+        let deleting = nav.deleteFor.flatMap { store.post($0.id) }
+        Color.clear
+            .confirmationDialog(post.map { $0.title.isEmpty ? "Post" : $0.title } ?? "Post",
+                                isPresented: Binding(get: { nav.actionsFor != nil }, set: { if !$0 { nav.actionsFor = nil } }),
+                                titleVisibility: .visible, presenting: post) { p in
+                Button(p.liked ? "Unlike" : "Like") { store.toggleLike(p.id) }
+                Button(store.isSaved(p.id) ? "Remove from Saved" : "Save") { store.toggleSaved(p.id) }
+                Button("Add to collection") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showCollections([p.id]) }
+                }
+                Button("Edit post") { nav.push(.editor(p.id)) }
+                Button("Delete post", role: .destructive) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.deleteFor = PostRef(id: p.id) }
+                }
+            }
+            .background(
+                Color.clear.confirmationDialog("Delete this post?",
+                                               isPresented: Binding(get: { nav.deleteFor != nil }, set: { if !$0 { nav.deleteFor = nil } }),
+                                               titleVisibility: .visible, presenting: deleting) { p in
+                    Button("Delete", role: .destructive) {
+                        store.deletePosts([p.id])
+                        store.notify("Post deleted")
+                    }
+                } message: { _ in
+                    Text("This removes the encrypted copy inside Only Us. Your original photos and videos are not touched.")
+                }
+            )
     }
 }

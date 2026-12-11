@@ -137,6 +137,7 @@ struct CategorySelector: View {
                             }
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("category.\(label)")
                 }
             }
             .padding(.horizontal, 12)

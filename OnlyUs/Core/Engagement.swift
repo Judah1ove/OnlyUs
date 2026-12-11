@@ -1,8 +1,8 @@
 import Foundation
 
 /// Simulated likes, views and comments, generated on the device from each post's id so the
-/// numbers stay the same every time (no network, no AI). Your own likes, views and comments
-/// are real and are added on top.
+/// numbers stay the same every time (no network, no AI). Comments come from the comment packs
+/// that match the post's tags. Anything can be overridden by hand.
 enum Engagement {
     struct FakeComment: Identifiable {
         let id: String
@@ -24,31 +24,67 @@ enum Engagement {
         SeededRandom(seed: stableSeed(post.id) ^ salt)
     }
 
-    /// Base likes: mostly hundreds to tens of thousands, occasionally a lot more.
+    /// Generated likes: mostly hundreds to tens of thousands, occasionally a lot more.
     private static func baseLikes(_ post: Post) -> Int {
         var r = rng(post, 0x11CE)
         let u = Double.random(in: 0..<1, using: &r)
-        let exponent = 2.2 + 2.4 * pow(u, 1.4)          // ~160 to ~400K, skewed low
-        return Int(pow(10, exponent))
+        return Int(pow(10, 2.2 + 2.4 * pow(u, 1.4)))
     }
 
-    static func likes(_ post: Post) -> Int { baseLikes(post) + (post.liked ? 1 : 0) }
+    static func likes(_ post: Post) -> Int { post.likeCount ?? (baseLikes(post) + (post.liked ? 1 : 0)) }
 
     static func views(_ post: Post) -> Int {
+        if let v = post.viewOverride { return v }
         var r = rng(post, 0x7135)
-        let ratio = Double.random(in: 7...22, using: &r)
-        return Int(Double(baseLikes(post)) * ratio) + post.viewCount
+        return Int(Double(likes(post)) * Double.random(in: 7...22, using: &r)) + post.viewCount
     }
 
-    static func commentTotal(_ post: Post) -> Int {
+    static func generatedCommentTotal(_ post: Post) -> Int {
         var r = rng(post, 0xC0)
-        return max(3, Int(Double(baseLikes(post)) / Double.random(in: 18...45, using: &r)))
+        return max(3, Int(Double(likes(post)) / Double.random(in: 18...45, using: &r)))
+    }
+
+    static func reposts(_ post: Post) -> Int {
+        var r = rng(post, 0x2E90)
+        return Int(Double(likes(post)) * Double.random(in: 0.01...0.08, using: &r))
+    }
+
+    static func upvotes(_ post: Post) -> Int {
+        var r = rng(post, 0x0B07)
+        return Int(Double(likes(post)) * Double.random(in: 0.3...0.9, using: &r)) + (post.liked ? 1 : 0)
+    }
+
+    static func randomUser(_ r: inout SeededRandom) -> (String, Int) {
+        let u = Int.random(in: 0..<users.count, using: &r)
+        let suffix = Int.random(in: 0..<4, using: &r) == 0 ? "\(Int.random(in: 1...99, using: &r))" : ""
+        return (users[u] + suffix, u % 6)
+    }
+
+    static func randomUser() -> (String, Int) {
+        var r = SeededRandom(seed: UInt64.random(in: 1...UInt64.max))
+        return randomUser(&r)
+    }
+
+    /// Comment texts that fit a post: from the enabled packs whose tag matches one of the
+    /// post's tags or categories, otherwise the general pool.
+    static func pool(for tagNames: [String], packs: [CommentPack]) -> [String] {
+        let names = Set(tagNames.map { normalize($0) })
+        let matched = packs.filter { $0.enabled && names.contains(normalize($0.tag)) }.flatMap(\.comments)
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        if matched.isEmpty { return general }
+        // Mostly matching comments, with a few general reactions mixed in.
+        return matched + matched + Array(general.prefix(max(4, matched.count / 3)))
+    }
+
+    static func normalize(_ s: String) -> String {
+        s.lowercased().filter { $0.isLetter || $0.isNumber }
     }
 
     /// A readable sample of the simulated comments (not the full total).
-    static func comments(_ post: Post, limit: Int = 40) -> [FakeComment] {
-        var r = rng(post, 0xFACE)
-        let count = min(limit, commentTotal(post))
+    static func comments(_ post: Post, pool texts: [String], likeOverrides: [String: Int], hidden: Set<String>, limit: Int = 40) -> [FakeComment] {
+        guard !texts.isEmpty else { return [] }
+        var r = rng(post, 0xFACE ^ stableSeed(texts.joined(separator: "|")))
+        let count = min(limit, generatedCommentTotal(post))
         let span = max(60, Date().timeIntervalSince(post.createdAt))
         var used = Set<Int>()
         var out: [FakeComment] = []
@@ -56,13 +92,14 @@ enum Engagement {
             var t = Int.random(in: 0..<texts.count, using: &r)
             if used.count < texts.count { while used.contains(t) { t = (t + 1) % texts.count } }
             used.insert(t)
-            let u = Int.random(in: 0..<users.count, using: &r)
-            let suffix = Int.random(in: 0..<4, using: &r) == 0 ? "\(Int.random(in: 1...99, using: &r))" : ""
+            let (user, color) = randomUser(&r)
             let age = span * pow(Double.random(in: 0..<1, using: &r), 2)
-            let likeBase = Double(baseLikes(post)) / Double(8 + i * 6)
-            let likes = Int(likeBase * Double.random(in: 0.05...1.2, using: &r))
-            out.append(FakeComment(id: "\(post.id)-\(i)", user: users[u] + suffix, colorIndex: u % 6,
-                                   text: texts[t], date: Date().addingTimeInterval(-age), likes: likes))
+            let likeBase = Double(likes(post)) / Double(8 + i * 6)
+            let generated = Int(likeBase * Double.random(in: 0.05...1.2, using: &r))
+            let id = "\(post.id)-\(i)"
+            guard !hidden.contains(id) else { continue }
+            out.append(FakeComment(id: id, user: user, colorIndex: color, text: texts[t],
+                                   date: Date().addingTimeInterval(-age), likes: likeOverrides[id] ?? generated))
         }
         return out.sorted { $0.likes > $1.likes }
     }
@@ -73,10 +110,11 @@ enum Engagement {
         "cocoa.kisses", "zay.wrld", "peachyjade", "the.real.mo", "starlit.em", "jordyn_xo", "bigtimetre",
         "amari.glow", "rosegold.rae", "kenji.k", "lexi.loves", "dom.ino", "summer.sage", "jasmine.blu",
         "tyreek.vibez", "ivy.and.oak", "mila.moon", "chris.p", "bella_bae", "noah.nights", "keke.palm",
-        "sienna.sky", "dre.daily", "maya.mae", "camille.c", "renzo.r"
+        "sienna.sky", "dre.daily", "maya.mae", "camille.c", "renzo.r", "night.owl.88", "sk8r.jay",
+        "creole.queen", "tre.walker", "angel.face", "lowkey.lex", "big.mike", "southern.belle"
     ]
 
-    static let texts = [
+    static let general = [
         "This is everything 😍", "Okay the vibes are unmatched 🔥", "Couple goals fr", "I've watched this 10 times",
         "The lighting 😮‍💨", "Y'all are too cute", "Main character energy", "Obsessed 🫶", "Need a part 2 asap",
         "This made my whole day", "How is this so good", "🔥🔥🔥", "😍😍😍", "No because why is this so perfect",
@@ -85,9 +123,58 @@ enum Engagement {
         "Not me rewatching again", "This deserves way more love", "Top tier content", "Absolutely stunning",
         "Okay I see you 👀", "Best one yet", "Vibes on point", "Goals ❤️", "The energy here 💯",
         "Real love looks like this", "I need whatever y'all have", "Too smooth 😮‍💨", "Iconic honestly",
-        "Saw this and had to comment", "Can we talk about how good this is", "Certified classic", "🥰🥰",
-        "That ending though", "Everything about this 👏", "You two never miss", "Ate and left no crumbs",
-        "Running it back again", "Need this on repeat", "Unreal 😳", "So wholesome", "This is art", "W post"
+        "Can we talk about how good this is", "Certified classic", "🥰🥰", "That ending though",
+        "Everything about this 👏", "You two never miss", "Ate and left no crumbs", "Running it back again",
+        "Unreal 😳", "This is art", "W post"
+    ]
+}
+
+/// Built-in comment packs. Every pack can be edited or deleted, and you can add your own
+/// tags with your own comments in Settings → Comment packs.
+enum CommentPacks {
+    static func pack(_ tag: String, _ comments: [String]) -> CommentPack {
+        CommentPack(id: "builtin-" + Engagement.normalize(tag), tag: tag, comments: comments)
+    }
+
+    static let builtIn: [CommentPack] = [
+        pack("booty", ["That booty is unreal 🍑", "Lord have mercy 🍑", "The way it moves 😮‍💨", "Built different fr",
+                       "Cake for days 🎂", "That view though 👀", "Somebody's eating good 🍑", "I'd never leave the house",
+                       "The shape is crazy", "🍑🍑🍑"]),
+        pack("thick", ["Thick in all the right places 😍", "Thickness is a blessing 🙏", "Those curves though",
+                       "Built like a dream", "Thick and gorgeous", "He's a lucky man fr", "The thighs 😮‍💨", "Pure perfection"]),
+        pack("curvy", ["Curves for days 😍", "That figure is insane", "Hourglass goals", "Every curve 🔥",
+                       "God took His time 🙏", "Curvy and confident 💯", "Shape on point"]),
+        pack("wife", ["Wifey material for real", "Marriage done right ❤️", "Lucky husband alert 🚨", "She's a keeper",
+                      "Wife goals 😍", "Happy wife happy life 😏", "This is why you put a ring on it 💍", "Married and still on fire 🔥"]),
+        pack("husband", ["He knows exactly what he's doing 😏", "Husband goals", "She's a lucky woman", "Protect this man at all costs",
+                         "Marriage looks good on him", "That's a real one", "He's not playing around 👀"]),
+        pack("couple", ["Y'all are perfect together", "The chemistry is off the charts 🔥", "Couple goals for real",
+                        "Matching energy 💯", "Love to see it", "Y'all can't keep your hands off each other 😂", "Real love right here ❤️"]),
+        pack("lingerie", ["That fit is everything 😍", "Lace looks good on you", "The color on her skin 🔥",
+                          "Gift wrapped 🎁", "Dressed to impress 😮‍💨", "Who picked this out? Good choice", "Stunning in that set"]),
+        pack("shower", ["Steamy 💦", "Shower time just hit different", "Wet look is a whole vibe 💦", "Water bill worth it 😂",
+                        "That glow though", "Hot water ran out for sure 😏"]),
+        pack("morning", ["Best way to start the day ☀️", "Good morning indeed 😏", "Morning vibes on point",
+                         "Who needs coffee 😂", "Rise and shine 🔥", "Late for work and worth it"]),
+        pack("date night", ["Date night done right 🍷", "Dinner was just the appetizer 😏", "Dressed up to get undressed",
+                            "Y'all know how to end a night", "Best date night ever", "The after party 🔥"]),
+        pack("pov", ["The POV is crazy 😮‍💨", "Felt like I was there 👀", "Best angle ever", "Camera work on point 🎥",
+                     "That view though", "POV goals"]),
+        pack("dance", ["She can move 💃", "Rhythm on point", "The way she dances 😍", "Hypnotizing", "Body rolls for days",
+                       "Put a song on and it's over 🎶"]),
+        pack("tease", ["The tease is unreal 😩", "Stop playing with us 😂", "Slow and patient, I see you", "That smirk though 😏",
+                       "She knows what she's doing", "Driving him crazy for real"]),
+        pack("romantic", ["So much love in this ❤️", "Candles and everything 🕯️", "Slow and sweet 🥰", "This is intimacy",
+                          "Romance isn't dead", "Y'all really love each other"]),
+        pack("fit", ["Those gym hours paying off 💪", "Fit couple goals", "Abs for days", "Toned to perfection",
+                     "The discipline shows", "Athletic and gorgeous 🔥"]),
+        pack("tattoos", ["The ink is so sexy", "Tattoos looking right 🔥", "Inked and gorgeous", "Love the art on her",
+                         "Tatted up and fine 😮‍💨"]),
+        pack("redhead", ["Redheads are a different breed 🔥", "That red hair though 😍", "Ginger goddess", "Fire hair, fire everything"]),
+        pack("blonde", ["Blonde bombshell 💛", "That blonde hair 😍", "Golden goddess", "Blondes do have more fun 😏"]),
+        pack("brunette", ["Brunettes always win 🤎", "Those brown locks 😍", "Brunette beauty", "Dark hair, deadly vibes"]),
+        pack("bedroom", ["The bedroom is the best room 😏", "Sheets never stood a chance", "Do not disturb 🚫", "Neighbors heard everything 😂",
+                         "Late nights like this 🌙"])
     ]
 }
 
@@ -97,5 +184,18 @@ extension LibraryStore {
     /// Likes to show, or nil when simulated engagement is off.
     func shownLikes(_ p: Post) -> Int? { simulated ? Engagement.likes(p) : nil }
     func shownViews(_ p: Post) -> Int { simulated ? Engagement.views(p) : p.viewCount }
-    func shownComments(_ p: Post) -> Int { commentCount(p.id) + (simulated ? Engagement.commentTotal(p) : 0) }
+    func shownComments(_ p: Post) -> Int {
+        guard simulated else { return commentCount(p.id) }
+        return p.commentTotal ?? (commentCount(p.id) + Engagement.generatedCommentTotal(p))
+    }
+
+    func commentPool(_ p: Post) -> [String] {
+        Engagement.pool(for: (tags(of: p) + categories(of: p)).map(\.name), packs: commentPacks)
+    }
+
+    func fakeComments(_ p: Post, limit: Int = 40) -> [Engagement.FakeComment] {
+        guard simulated else { return [] }
+        return Engagement.comments(p, pool: commentPool(p), likeOverrides: doc.fakeCommentLikes ?? [:],
+                                   hidden: Set(doc.hiddenFakeComments ?? []), limit: limit)
+    }
 }

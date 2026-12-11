@@ -414,6 +414,96 @@ final class LibraryStore: ObservableObject {
     func clearLikes() { mutate { d in for i in d.posts.indices { d.posts[i].liked = false; d.posts[i].likedAt = nil } } }
     func clearComments() { mutate { $0.comments = [:] } }
 
+    // MARK: Simulated engagement (your own edits)
+
+    func addComment(_ postId: String, _ body: String, author: String?, likes: Int? = nil, colorIndex: Int? = nil, date: Date = Date()) {
+        let t = body.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty else { return }
+        let c = Comment(id: UUID().uuidString, body: t, createdAt: date, editedAt: nil,
+                        author: author, likes: likes, colorIndex: colorIndex)
+        mutate { $0.comments[postId, default: []].append(c) }
+    }
+
+    func setCommentLikes(_ postId: String, _ id: String, _ likes: Int) {
+        mutate { d in
+            if let i = d.comments[postId]?.firstIndex(where: { $0.id == id }) { d.comments[postId]?[i].likes = max(0, likes) }
+        }
+    }
+
+    func setFakeCommentLikes(_ fakeId: String, _ likes: Int) {
+        mutate { d in
+            var m = d.fakeCommentLikes ?? [:]
+            m[fakeId] = max(0, likes)
+            d.fakeCommentLikes = m
+        }
+    }
+
+    func hideFakeComment(_ fakeId: String) {
+        mutate { d in
+            var h = d.hiddenFakeComments ?? []
+            if !h.contains(fakeId) { h.append(fakeId) }
+            d.hiddenFakeComments = h
+        }
+    }
+
+    /// Editing a random comment turns it into one of your saved comments (same name, likes and time).
+    func replaceFakeComment(_ postId: String, _ fake: Engagement.FakeComment, with text: String) {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty else { return }
+        hideFakeComment(fake.id)
+        addComment(postId, t, author: fake.user, likes: fake.likes, colorIndex: fake.colorIndex, date: fake.date)
+    }
+
+    func setEngagement(_ postId: String, likes: Int?, views: Int?, comments: Int?) {
+        updatePost(postId) { p in
+            p.likeCount = likes.map { max(0, $0) }
+            p.viewOverride = views.map { max(0, $0) }
+            p.commentTotal = comments.map { max(0, $0) }
+        }
+    }
+
+    var commentPacks: [CommentPack] { doc.commentPacks ?? CommentPacks.builtIn }
+
+    func saveCommentPack(_ pack: CommentPack) {
+        mutate { d in
+            var packs = d.commentPacks ?? CommentPacks.builtIn
+            if let i = packs.firstIndex(where: { $0.id == pack.id }) { packs[i] = pack } else { packs.append(pack) }
+            d.commentPacks = packs
+        }
+    }
+
+    func deleteCommentPack(_ id: String) {
+        mutate { d in
+            var packs = d.commentPacks ?? CommentPacks.builtIn
+            packs.removeAll { $0.id == id }
+            d.commentPacks = packs
+        }
+    }
+
+    func restoreBuiltInPacks() {
+        mutate { d in
+            var packs = d.commentPacks ?? []
+            for b in CommentPacks.builtIn where !packs.contains(where: { $0.tag.caseInsensitiveCompare(b.tag) == .orderedSame }) {
+                packs.append(b)
+            }
+            d.commentPacks = packs
+        }
+    }
+
+    /// Bookmark-style save: keeps posts in a collection called "Saved".
+    func isSaved(_ postId: String) -> Bool {
+        guard let c = doc.collections.first(where: { $0.name == "Saved" }) else { return false }
+        return post(postId)?.collectionIds.contains(c.id) ?? false
+    }
+
+    func toggleSaved(_ postId: String) {
+        if let c = doc.collections.first(where: { $0.name == "Saved" }) {
+            if isSaved(postId) { removeFromCollection(c.id, [postId]) } else { addToCollection(c.id, [postId]) }
+        } else {
+            _ = createCollection("Saved", adding: [postId])
+        }
+    }
+
     // MARK: Covers & profile images
 
     func setCover(_ postId: String, jpeg: Data) {

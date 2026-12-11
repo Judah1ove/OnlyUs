@@ -361,3 +361,121 @@ struct CollectionManagerView: View {
         newName = ""
     }
 }
+
+// MARK: - Comment packs
+
+struct CommentPacksView: View {
+    @EnvironmentObject private var store: LibraryStore
+    @State private var editing: CommentPack?
+    @State private var deleting: CommentPack?
+
+    var body: some View {
+        ZStack {
+            ScreenBackground()
+            VStack(spacing: 0) {
+                ScreenHeader(title: "Comment packs") {
+                    Button {
+                        editing = CommentPack(id: UUID().uuidString, tag: "", comments: [])
+                    } label: {
+                        Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                            .frame(width: 40, height: 40).glass(radius: 20)
+                    }
+                    .buttonStyle(.plain)
+                }
+                List {
+                    Section {
+                        ForEach(store.commentPacks) { pack in
+                            Button { editing = pack } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("#\(pack.tag)").foregroundStyle(pack.enabled ? .white : Theme.dim)
+                                        Text(pack.comments.first ?? "No comments yet").font(.caption).foregroundStyle(Theme.dim).lineLimit(1)
+                                    }
+                                    Spacer()
+                                    Text("\(pack.comments.count)").foregroundStyle(Theme.dim)
+                                }
+                            }
+                            .swipeActions {
+                                Button(role: .destructive) { deleting = pack } label: { Label("Delete", systemImage: "trash") }
+                            }
+                        }
+                    } footer: {
+                        Text("When a post has one of these tags, its random comments come from that pack. Add your own tags and write the comments you want to see, one per line.")
+                    }
+                    .listRowBackground(Color.white.opacity(0.06))
+
+                    Section {
+                        Button("Restore built-in packs") { store.restoreBuiltInPacks() }
+                    }
+                    .listRowBackground(Color.white.opacity(0.06))
+                }
+                .scrollContentBackground(.hidden)
+            }
+        }
+        .sheet(item: $editing) { pack in CommentPackEditor(pack: pack) }
+        .confirmationDialog("Delete #\(deleting?.tag ?? "")?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
+            Button("Delete pack", role: .destructive) { if let d = deleting { store.deleteCommentPack(d.id) }; deleting = nil }
+        }
+    }
+}
+
+struct CommentPackEditor: View {
+    let pack: CommentPack
+    @EnvironmentObject private var store: LibraryStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var tag = ""
+    @State private var text = ""
+    @State private var enabled = true
+    @State private var loaded = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    HStack(spacing: 2) {
+                        Text("#").foregroundStyle(Theme.dim)
+                        TextField("tag", text: $tag).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    }
+                    Toggle("Use this pack", isOn: $enabled)
+                } footer: {
+                    Text("Posts tagged with this word get these comments.")
+                }
+                .listRowBackground(Color.white.opacity(0.06))
+                Section {
+                    TextEditor(text: $text)
+                        .frame(minHeight: 260)
+                        .scrollContentBackground(.hidden)
+                } header: {
+                    Text("Comments, one per line")
+                }
+                .listRowBackground(Color.white.opacity(0.06))
+            }
+            .scrollContentBackground(.hidden)
+            .navigationTitle(pack.tag.isEmpty ? "New pack" : "#\(pack.tag)")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        var p = pack
+                        p.tag = tag.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "#", with: "")
+                        p.comments = text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                        p.enabled = enabled
+                        store.saveCommentPack(p)
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                    .disabled(tag.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
+        .glassSheetBackground()
+        .onAppear {
+            guard !loaded else { return }
+            tag = pack.tag
+            text = pack.comments.joined(separator: "\n")
+            enabled = pack.enabled
+            loaded = true
+        }
+    }
+}

@@ -91,8 +91,7 @@ struct MediaCard: View {
     var onOpen: () -> Void
     @EnvironmentObject private var store: LibraryStore
     @Environment(\.accent) private var accent
-    @State private var showComments = false
-    @State private var showActions = false
+    @EnvironmentObject private var nav: AppNav
 
     var body: some View {
         let s = store.settings
@@ -118,6 +117,7 @@ struct MediaCard: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("card")
 
             HStack(alignment: .top, spacing: 12) {
                 ProfileAvatar(size: 42)
@@ -134,10 +134,12 @@ struct MediaCard: View {
                         }
                         EngagementButton(systemImage: "bubble.left",
                                          label: s.showInteractionCounts ? countLabel(store.shownComments(post)) : nil) {
-                            showComments = true
+                            nav.showComments(post.id)
                         }
+                        .accessibilityIdentifier("card.comments")
                         Spacer()
-                        EngagementButton(systemImage: "ellipsis") { showActions = true }
+                        EngagementButton(systemImage: "ellipsis") { nav.showActions(post.id) }
+                            .accessibilityIdentifier("card.more")
                     }
                     .padding(.leading, -8)
                 }
@@ -148,8 +150,6 @@ struct MediaCard: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 0.75))
-        .sheet(isPresented: $showComments) { CommentsSheet(postId: post.id) }
-        .postActions(post, isPresented: $showActions)
     }
 
     private func meta(_ s: AppSettings) -> String {
@@ -168,7 +168,7 @@ struct CompactCard: View {
     var aspect: CGFloat = 16 / 9
     var onOpen: () -> Void
     @EnvironmentObject private var store: LibraryStore
-    @State private var showActions = false
+    @EnvironmentObject private var nav: AppNav
 
     var body: some View {
         Button(action: onOpen) {
@@ -205,11 +205,11 @@ struct CompactCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("compactCard")
         .contextMenu {
             Button { store.toggleLike(post.id) } label: { Label(post.liked ? "Unlike" : "Like", systemImage: post.liked ? "heart.slash" : "heart") }
-            Button { showActions = true } label: { Label("More…", systemImage: "ellipsis.circle") }
+            Button { nav.showActions(post.id) } label: { Label("More…", systemImage: "ellipsis.circle") }
         }
-        .postActions(post, isPresented: $showActions)
     }
 }
 
@@ -259,44 +259,6 @@ struct PostGrid: View {
             ForEach(posts) { p in CompactCard(post: p) { open(p) } }
         }
         .padding(.horizontal, 14)
-    }
-}
-
-// MARK: - Post actions (more menu)
-
-struct PostActionsModifier: ViewModifier {
-    let post: Post
-    @Binding var isPresented: Bool
-    @EnvironmentObject private var store: LibraryStore
-    @EnvironmentObject private var nav: AppNav
-    @State private var showCollections = false
-    @State private var confirmDelete = false
-
-    func body(content: Content) -> some View {
-        content
-            .confirmationDialog(post.title.isEmpty ? "Post" : post.title, isPresented: $isPresented, titleVisibility: .visible) {
-                Button(post.liked ? "Unlike" : "Like") { store.toggleLike(post.id) }
-                Button("Add to collection") { showCollections = true }
-                Button("Edit post") { nav.push(.editor(post.id)) }
-                Button("Delete post", role: .destructive) { confirmDelete = true }
-            }
-            .confirmationDialog("Delete this post?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete", role: .destructive) {
-                    store.deletePosts([post.id])
-                    store.notify("Post deleted")
-                }
-            } message: {
-                Text("This removes the encrypted copy inside Only Us. Your original photos and videos are not touched.")
-            }
-            .sheet(isPresented: $showCollections) {
-                CollectionPickerSheet(postIds: [post.id])
-            }
-    }
-}
-
-extension View {
-    func postActions(_ post: Post, isPresented: Binding<Bool>) -> some View {
-        modifier(PostActionsModifier(post: post, isPresented: isPresented))
     }
 }
 
@@ -413,10 +375,17 @@ struct LabelTokenField: View {
                 .submitLabel(.done)
                 .onSubmit(commit)
                 .onChange(of: input) { v in if v.hasSuffix(",") { commit() } }
-            let suggestions = store.labels(kind).map(\.name).filter { n in
+            let packTags = kind == .tag ? store.commentPacks.filter(\.enabled).map(\.tag) : []
+            var seen = Set<String>()
+            let candidates = (store.labels(kind).map(\.name) + packTags).filter { seen.insert($0.lowercased()).inserted }
+            let suggestions = candidates.filter { n in
                 !names.contains { $0.caseInsensitiveCompare(n) == .orderedSame } &&
                 (input.isEmpty || n.localizedCaseInsensitiveContains(input.trimmingCharacters(in: .whitespaces)))
-            }.prefix(12)
+            }.prefix(30)
+            if kind == .tag && store.simulated {
+                Text("Pick the tags that match this video. Random comments follow them.")
+                    .font(.caption2).foregroundStyle(Theme.dim)
+            }
             if !suggestions.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {

@@ -12,9 +12,6 @@ struct ViewerView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var index = 0
     @State private var token = UUID()
-    @State private var showComments = false
-    @State private var showActions = false
-    @State private var showCollections = false
     @State private var showDescription = false
     @State private var fullscreen = false
     @State private var photoFullscreen = false
@@ -49,6 +46,7 @@ struct ViewerView: View {
             VStack(spacing: 0) {
                 HStack {
                     GlassIconButton(systemImage: "chevron.left", size: 40) { dismiss() }
+                        .accessibilityIdentifier("viewer.back")
                     Spacer()
                     if items.count > 1 {
                         MediaPill(text: "\(safeIndex + 1) / \(items.count)")
@@ -81,9 +79,6 @@ struct ViewerView: View {
             }
             .padding(.bottom, 40)
         }
-        .sheet(isPresented: $showComments) { CommentsSheet(postId: post.id) }
-        .sheet(isPresented: $showCollections) { CollectionPickerSheet(postIds: [post.id]) }
-        .postActions(post, isPresented: $showActions)
         .fullScreenCover(isPresented: $fullscreen) {
             if let item, item.isVideo { FullscreenVideo(item: item) }
         }
@@ -178,11 +173,11 @@ struct ViewerView: View {
                 EngagementButton(systemImage: post.liked ? "heart.fill" : "heart",
                                  label: store.shownLikes(post).map(Format.count) ?? (post.liked ? "Liked" : "Like"),
                                  tint: post.liked ? accent : .white, active: post.liked) { store.toggleLike(post.id) }
-                EngagementButton(systemImage: "bubble.left", label: commentLabel(post)) { showComments = true }
-                EngagementButton(systemImage: "rectangle.stack.badge.plus", label: nil) { showCollections = true }
+                EngagementButton(systemImage: "bubble.left", label: commentLabel(post)) { nav.showComments(post.id) }
+                EngagementButton(systemImage: store.isSaved(post.id) ? "bookmark.fill" : "bookmark") { store.toggleSaved(post.id) }
                 Spacer()
                 EngagementButton(systemImage: "pencil") { nav.push(.editor(post.id)) }
-                EngagementButton(systemImage: "ellipsis") { showActions = true }
+                EngagementButton(systemImage: "ellipsis") { nav.showActions(post.id) }
             }
             .padding(.leading, -8)
             if !post.description.isEmpty {
@@ -219,8 +214,8 @@ struct ViewerView: View {
 
     private func commentsPreview(_ post: Post) -> some View {
         let own = store.comments(post.id)
-        let top = store.simulated ? Engagement.comments(post, limit: 1).first : nil
-        return Button { showComments = true } label: {
+        let top = store.fakeComments(post, limit: 1).first
+        return Button { nav.showComments(post.id) } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("Comments").font(.subheadline.weight(.bold))
@@ -426,72 +421,77 @@ struct CommentsSheet: View {
     let postId: String
     @EnvironmentObject private var store: LibraryStore
     @Environment(\.accent) private var accent
+    @Environment(\.dismiss) private var dismiss
     @State private var text = ""
+    @State private var asRandom = true
+    @State private var randomName = Engagement.randomUser()
     @State private var editing: Comment?
+    @State private var editingFake: Engagement.FakeComment?
+    @State private var likesTarget: LikesTarget?
+    @State private var likesText = ""
     @FocusState private var focused: Bool
+
+    enum LikesTarget { case own(Comment), fake(Engagement.FakeComment) }
 
     var body: some View {
         let post = store.post(postId)
         let own = store.comments(postId)
-        let fake = (post != nil && store.simulated) ? Engagement.comments(post!) : []
+        let fake = post.map { store.fakeComments($0) } ?? []
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Text("\(post.map { Format.count(store.shownComments($0)) } ?? "0") comments").font(.subheadline.weight(.bold))
-                Spacer()
+            ZStack {
+                VStack(spacing: 2) {
+                    Text("\(post.map { Format.count(store.shownComments($0)) } ?? "0") comments").font(.subheadline.weight(.bold))
+                    if store.simulated {
+                        Text("Comments are random").font(.caption2).foregroundStyle(Theme.dim)
+                    }
+                }
+                HStack {
+                    Spacer()
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                            .frame(width: 34, height: 34).background(Color.white.opacity(0.1), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("comments.close")
+                }
             }
-            .padding(.top, 18).padding(.bottom, 10)
+            .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 10)
+
             if own.isEmpty && fake.isEmpty {
                 Spacer()
-                Text("No comments yet. Yours are encrypted with the rest of your library.")
-                    .font(.subheadline).foregroundStyle(Theme.dim).multilineTextAlignment(.center).padding(30)
+                Text("No comments yet.").font(.subheadline).foregroundStyle(Theme.dim).padding(30)
                 Spacer()
             } else {
                 List {
                     ForEach(own.reversed()) { c in
-                        HStack(alignment: .top, spacing: 10) {
-                            ProfileAvatar(size: 36)
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack(spacing: 6) {
-                                    Text(store.settings.atHandle).font(.caption.weight(.semibold)).foregroundStyle(Theme.dim)
-                                    Text("You").font(.caption2.weight(.bold)).foregroundStyle(accent)
-                                }
-                                Text(c.body).foregroundStyle(.white)
-                                Text(Format.relative(c.createdAt) + (c.editedAt != nil ? " · edited" : ""))
-                                    .font(.caption).foregroundStyle(Theme.dim)
+                        commentRow(name: c.author ?? store.settings.atHandle, isYou: c.author == nil,
+                                   colorIndex: c.colorIndex ?? 0, text: c.body,
+                                   date: c.createdAt, edited: c.editedAt != nil, likes: c.likes)
+                            .contextMenu {
+                                Button { editing = c; editingFake = nil; text = c.body; focused = true } label: { Label("Edit text", systemImage: "pencil") }
+                                Button { likesTarget = .own(c); likesText = "\(c.likes ?? 0)" } label: { Label("Edit likes", systemImage: "heart") }
+                                Button(role: .destructive) { store.deleteComment(postId, c.id) } label: { Label("Delete", systemImage: "trash") }
                             }
-                        }
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                        .swipeActions {
-                            Button(role: .destructive) { store.deleteComment(postId, c.id) } label: { Label("Delete", systemImage: "trash") }
-                            Button { editing = c; text = c.body; focused = true } label: { Label("Edit", systemImage: "pencil") }
-                        }
-                        .contextMenu {
-                            Button { editing = c; text = c.body; focused = true } label: { Label("Edit", systemImage: "pencil") }
-                            Button(role: .destructive) { store.deleteComment(postId, c.id) } label: { Label("Delete", systemImage: "trash") }
-                        }
+                            .swipeActions {
+                                Button(role: .destructive) { store.deleteComment(postId, c.id) } label: { Label("Delete", systemImage: "trash") }
+                                Button { likesTarget = .own(c); likesText = "\(c.likes ?? 0)" } label: { Label("Likes", systemImage: "heart") }
+                            }
                     }
                     ForEach(fake) { c in
-                        HStack(alignment: .top, spacing: 10) {
-                            FakeAvatar(name: c.user, colorIndex: c.colorIndex)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(c.user).font(.caption.weight(.semibold)).foregroundStyle(Theme.dim)
-                                Text(c.text).foregroundStyle(.white)
-                                Text(Format.relative(c.date)).font(.caption).foregroundStyle(Theme.dim)
+                        commentRow(name: c.user, isYou: false, colorIndex: c.colorIndex, text: c.text,
+                                   date: c.date, edited: false, likes: c.likes)
+                            .contextMenu {
+                                Button { editingFake = c; editing = nil; text = c.text; focused = true } label: { Label("Edit text", systemImage: "pencil") }
+                                Button { likesTarget = .fake(c); likesText = "\(c.likes)" } label: { Label("Edit likes", systemImage: "heart") }
+                                Button(role: .destructive) { store.hideFakeComment(c.id) } label: { Label("Delete", systemImage: "trash") }
                             }
-                            Spacer(minLength: 8)
-                            VStack(spacing: 2) {
-                                Image(systemName: "heart").font(.system(size: 14))
-                                Text(Format.count(c.likes)).font(.caption2)
+                            .swipeActions {
+                                Button(role: .destructive) { store.hideFakeComment(c.id) } label: { Label("Delete", systemImage: "trash") }
+                                Button { likesTarget = .fake(c); likesText = "\(c.likes)" } label: { Label("Likes", systemImage: "heart") }
                             }
-                            .foregroundStyle(Theme.dim)
-                        }
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
                     }
                     if !fake.isEmpty {
-                        Text("Other comments are simulated on this iPhone for fun. Only your own comments are saved.")
+                        Text("Random comments are made on this iPhone from the comment packs that match this post's tags. Press and hold any comment to edit its text or likes.")
                             .font(.caption2).foregroundStyle(Theme.dim)
                             .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     }
@@ -499,27 +499,94 @@ struct CommentsSheet: View {
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
             }
+            composer
+        }
+        .presentationDetents([.fraction(0.7), .large])
+        .glassSheetBackground()
+        .alert("Likes", isPresented: Binding(get: { likesTarget != nil }, set: { if !$0 { likesTarget = nil } })) {
+            TextField("Likes", text: $likesText).keyboardType(.numberPad)
+            Button("Cancel", role: .cancel) { likesTarget = nil }
+            Button("Save") {
+                let n = Int(likesText.filter(\.isNumber)) ?? 0
+                switch likesTarget {
+                case .own(let c): store.setCommentLikes(postId, c.id, n)
+                case .fake(let c): store.setFakeCommentLikes(c.id, n)
+                case nil: break
+                }
+                likesTarget = nil
+            }
+        }
+    }
+
+    private var composer: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if editing == nil && editingFake == nil {
+                HStack(spacing: 8) {
+                    Text("Post as").font(.caption).foregroundStyle(Theme.dim)
+                    Chip(text: asRandom ? randomName.0 : store.settings.atHandle, selected: true) {
+                        if asRandom { randomName = Engagement.randomUser() }
+                    }
+                    Button(asRandom ? "Use my name" : "Random name") { asRandom.toggle() }
+                        .font(.caption.weight(.semibold))
+                    Spacer()
+                }
+            }
             HStack(spacing: 10) {
-                TextField(editing == nil ? "Add a comment…" : "Edit comment", text: $text, axis: .vertical)
+                TextField(editing == nil && editingFake == nil ? "Add a comment…" : "Edit comment", text: $text, axis: .vertical)
                     .lineLimit(1...5)
                     .focused($focused)
                     .padding(.horizontal, 14).padding(.vertical, 10)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                if editing != nil {
-                    Button("Cancel") { editing = nil; text = "" }.foregroundStyle(Theme.dim)
+                    .accessibilityIdentifier("comments.field")
+                if editing != nil || editingFake != nil {
+                    Button("Cancel") { editing = nil; editingFake = nil; text = "" }.foregroundStyle(Theme.dim)
                 }
-                Button {
-                    if let e = editing { store.editComment(postId, e.id, text) } else { store.addComment(postId, text) }
-                    editing = nil
-                    text = ""
-                } label: {
+                Button(action: send) {
                     Image(systemName: "arrow.up.circle.fill").font(.system(size: 30)).foregroundStyle(accent)
                 }
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            .padding(14)
         }
-        .presentationDetents([.fraction(0.7), .large])
-        .glassSheetBackground()
+        .padding(14)
+    }
+
+    private func send() {
+        if let e = editing {
+            store.editComment(postId, e.id, text)
+        } else if let f = editingFake {
+            store.replaceFakeComment(postId, f, with: text)
+        } else if asRandom {
+            store.addComment(postId, text, author: randomName.0, likes: 0, colorIndex: randomName.1)
+            randomName = Engagement.randomUser()
+        } else {
+            store.addComment(postId, text, author: nil)
+        }
+        editing = nil
+        editingFake = nil
+        text = ""
+    }
+
+    private func commentRow(name: String, isYou: Bool, colorIndex: Int, text: String, date: Date, edited: Bool, likes: Int?) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            if isYou { ProfileAvatar(size: 36) } else { FakeAvatar(name: name, colorIndex: colorIndex) }
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(name).font(.caption.weight(.semibold)).foregroundStyle(Theme.dim)
+                    if isYou { Text("You").font(.caption2.weight(.bold)).foregroundStyle(accent) }
+                }
+                Text(text).foregroundStyle(.white)
+                Text(Format.relative(date) + (edited ? " · edited" : "")).font(.caption).foregroundStyle(Theme.dim)
+            }
+            Spacer(minLength: 8)
+            if let likes {
+                VStack(spacing: 2) {
+                    Image(systemName: "heart").font(.system(size: 14))
+                    Text(Format.count(likes)).font(.caption2)
+                }
+                .foregroundStyle(Theme.dim)
+            }
+        }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
     }
 }

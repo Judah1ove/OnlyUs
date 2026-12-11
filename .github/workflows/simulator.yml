@@ -67,6 +67,22 @@ jobs:
           xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'process == "OnlyUs"' > screens/app-log.txt 2>&1 || true
           grep -E "\[OU\]|rror|ault" screens/app-log.txt | head -200 > screens/app-log-summary.txt || true
 
+      - name: UI stress test
+        continue-on-error: true
+        run: |
+          set +e
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryLevel 100 --cellularBars 4 || true
+          xcodebuild test -project OnlyUs.xcodeproj -scheme OnlyUs -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath simbuild -resultBundlePath uitest.xcresult \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= > uitest.log 2>&1
+          status=$?
+          mkdir -p screens/uitest
+          grep -E "\[UITEST\]|error:|Test Case|Executed|FAIL|Not responding|Not hittable|BUILD|TEST (SUCCEEDED|FAILED)" uitest.log | head -300 > screens/uitest-summary.txt
+          cp /tmp/ou-uitest/*.png screens/uitest/ 2>/dev/null || true
+          xcrun xcresulttool export attachments --path uitest.xcresult --output-path screens/uitest/attachments > /dev/null 2>&1 || true
+          echo "exit status $status" >> screens/uitest-summary.txt
+          tail -40 screens/uitest-summary.txt
+
       - name: Publish screenshots to ci-screens branch
         if: always()
         env:

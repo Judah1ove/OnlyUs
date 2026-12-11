@@ -38,6 +38,29 @@ struct Comment: Codable, Identifiable, Hashable {
     var body: String
     var createdAt: Date
     var editedAt: Date?
+    /// nil = written as you; otherwise the made-up username it shows under.
+    var author: String? = nil
+    var likes: Int? = nil
+    var colorIndex: Int? = nil
+}
+
+/// Comments used for simulated engagement on posts with this tag.
+struct CommentPack: Codable, Identifiable, Hashable {
+    var id: String
+    var tag: String
+    var comments: [String]
+    var enabled: Bool = true
+}
+
+enum VerticalStyle: String, Codable, CaseIterable {
+    case x, tt, reddit
+    var title: String {
+        switch self {
+        case .x: return "X style"
+        case .tt: return "TT style"
+        case .reddit: return "Reddit style"
+        }
+    }
 }
 
 struct TitlePreset: Codable, Identifiable, Hashable {
@@ -66,6 +89,10 @@ struct Post: Codable, Identifiable, Hashable {
     var tagIds: [String]
     var categoryIds: [String]
     var collectionIds: [String]
+    // Your own numbers for simulated engagement (nil = generated).
+    var likeCount: Int? = nil
+    var viewOverride: Int? = nil
+    var commentTotal: Int? = nil
 
     var hasVideo: Bool { items.contains { $0.isVideo } }
     var videoItems: [MediaItem] { items.filter { $0.isVideo } }
@@ -108,6 +135,7 @@ struct AppSettings: Codable, Equatable {
     var showInteractionCounts = true
     var showBadges = true
     var simulatedEngagement = true
+    var verticalStyle: VerticalStyle = .x
     // Playback
     var autoplay = true
     var startMuted = false
@@ -154,6 +182,7 @@ struct AppSettings: Codable, Equatable {
         showInteractionCounts = v(.showInteractionCounts, d.showInteractionCounts)
         showBadges = v(.showBadges, d.showBadges)
         simulatedEngagement = v(.simulatedEngagement, d.simulatedEngagement)
+        verticalStyle = v(.verticalStyle, d.verticalStyle)
         autoplay = v(.autoplay, d.autoplay)
         startMuted = v(.startMuted, d.startMuted)
         playbackSpeed = v(.playbackSpeed, d.playbackSpeed)
@@ -184,4 +213,8 @@ struct LibraryDocument: Codable {
     var presets: [TitlePreset] = []
     var history: [HistoryEntry] = []
     var settings = AppSettings()
+    // Added later; optional so older libraries still open.
+    var commentPacks: [CommentPack]? = nil
+    var fakeCommentLikes: [String: Int]? = nil
+    var hiddenFakeComments: [String]? = nil
 }
