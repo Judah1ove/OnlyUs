@@ -1,0 +1,3 @@
+- Every GitHub release now lists what changed in that build (this list).
+- Settings → About shows the version and build number, so you can tell which build is installed.
+- Includes everything from build 12: the freeze fix, the 18+ button, slang comment packs and Paste packs from text.

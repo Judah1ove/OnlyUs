@@ -222,7 +222,8 @@ struct SettingsView: View {
             HStack {
                 Text("Version")
                 Spacer()
-                Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0").foregroundStyle(Theme.dim)
+                Text("\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0") (build \(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"))")
+                    .foregroundStyle(Theme.dim)
             }
             Text("Only Us works fully offline. No accounts, no internet, no analytics, no AI.")
                 .font(.footnote).foregroundStyle(Theme.dim)

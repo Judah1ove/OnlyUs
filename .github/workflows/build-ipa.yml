@@ -34,6 +34,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             build > build.log 2>&1
           status=$?
           grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head -200
@@ -50,6 +51,19 @@ jobs:
           echo "IPA size: $size bytes"
           test "$size" -gt 100000
 
+      - name: Write release notes
+        run: |
+          {
+            echo "## What's new in build ${{ github.run_number }}"
+            echo
+            cat RELEASE_NOTES.md
+            echo
+            echo "---"
+            echo "Unsigned IPA. Sideload with Sideloadly, AltStore, ESign or similar; it's signed when you install it. Re-sign with the same Apple ID each time so the app can keep opening your library."
+            echo
+            echo "In the app: Settings → About shows the build number. Full history: [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md)"
+          } > release-body.md
+
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
@@ -61,5 +75,5 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: Only Us build ${{ github.run_number }}
-          body: Unsigned IPA. Sideload with Sideloadly, AltStore, ESign or similar; it is signed on install.
+          body_path: release-body.md
           files: OnlyUs.ipa
