@@ -285,7 +285,7 @@ struct AddMediaSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Add media").font(.title3.bold())
             Text("Only the items you pick are copied into Only Us and encrypted. Your originals stay exactly as they are.")
-                .font(.footnote).foregroundStyle(Theme.dim)
+                .font(.footnote).foregroundStyle(.white.opacity(0.7))
             row("photo.on.rectangle", "Photos & videos", "Select as many as you like") {
                 dismiss()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { nav.showPhotoPicker = true }
@@ -306,7 +306,7 @@ struct AddMediaSheet: View {
                     .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.headline)
-                    Text(sub).font(.caption).foregroundStyle(Theme.dim)
+                    Text(sub).font(.caption).foregroundStyle(.white.opacity(0.65))
                 }
                 Spacer()
             }
